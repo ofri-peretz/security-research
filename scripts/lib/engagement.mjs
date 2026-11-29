@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { home, REPO } from './findings.mjs';
+import { verifyChain } from './capture.mjs';
 
 const TEMPLATES = path.join(REPO, 'report', 'templates');
 
@@ -71,6 +72,14 @@ export function manualToSarifRun(manual, tester) {
       errors.push(`${at}: id must look like "M-01"`);
     if (ids.has(m.id)) errors.push(`${at}: duplicate id ${m.id}`);
     ids.add(m.id);
+    if (
+      m.evidence !== undefined &&
+      !(
+        Array.isArray(m.evidence) &&
+        m.evidence.every((x) => /^[0-9a-f]{64}$/.test(x))
+      )
+    )
+      errors.push(`${at}: evidence must be an array of 64-hex entry hashes`);
     for (const k of ['title', 'location', 'detail'])
       if (typeof m[k] !== 'string' || !m[k].trim())
         errors.push(`${at}: ${k} is required`);
@@ -117,7 +126,16 @@ export function mergedSarif(dir, tester) {
   const manual = JSON.parse(
     fs.readFileSync(path.join(dir, 'manual.json'), 'utf8'),
   );
-  if (manual.length) runs.push(manualToSarifRun(manual, tester));
+  const run = manual.length ? manualToSarifRun(manual, tester) : null;
+  const known = new Set(verifyChain(dir).map((e) => e.hash));
+  manual.forEach((m, i) => {
+    for (const h of Array.isArray(m.evidence) ? m.evidence : [])
+      if (!known.has(h))
+        throw new Error(
+          `manual.json[${i}] (${m.id}) cites evidence ${h} that is not in the chain`,
+        );
+  });
+  if (run) runs.push(run);
   return {
     version: '2.1.0',
     $schema: 'https://json.schemastore.org/sarif-2.1.0.json',

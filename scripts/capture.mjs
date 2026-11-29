@@ -2,7 +2,7 @@
 // Records one HTTP request for an engagement as a link in the evidence hash chain.
 //
 //   npm run capture -- <slug> <M-id> <METHOD> <url> [--header 'K: V']... [--data <body>]
-//   npm run capture -- verify <slug>
+//   npm run capture -- verify <slug> [--head <hash>]   (--head fails if the chain's newest hash differs)
 //
 // Refuses hosts outside engagement.json scope.hosts and unsigned authorization.
 import { parseArgs } from 'node:util';
@@ -13,6 +13,7 @@ const { values: o, positionals: p } = parseArgs({
   allowPositionals: true,
   options: {
     header: { type: 'string', multiple: true },
+    head: { type: 'string' },
     data: { type: 'string' },
   },
 });
@@ -22,7 +23,7 @@ const fail = (msg) => {
 };
 try {
   if (p[0] === 'verify' && p[1]) {
-    const chain = verifyChain(clientDir(p[1]));
+    const chain = verifyChain(clientDir(p[1]), { head: o.head });
     console.log(
       `chain ok: ${chain.length} entries, head ${chain.at(-1)?.hash ?? 'none'}`,
     );
@@ -39,7 +40,7 @@ try {
     console.log(`${file}\n${entry.hash}`);
   } else {
     fail(
-      "usage: capture <slug> <M-id> <METHOD> <url> [--header 'K: V']... [--data <body>] | capture verify <slug>",
+      "usage: capture <slug> <M-id> <METHOD> <url> [--header 'K: V']... [--data <body>] | capture verify <slug> [--head <hash>]",
     );
   }
 } catch (e) {

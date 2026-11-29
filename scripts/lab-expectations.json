@@ -18,13 +18,11 @@
       "fixedHits": {}
     },
     "grpc-1": {
-      "rootCauseRule": null,
-      "gap": "trusted identity metadata (CWE-290)",
+      "rootCauseRule": "grpc-security/no-identity-from-metadata",
       "fixedHits": {}
     },
     "grpc-2": {
-      "rootCauseRule": null,
-      "gap": "reflection on a public listener (CWE-306)",
+      "rootCauseRule": "grpc-security/no-unguarded-reflection",
       "fixedHits": {}
     },
     "grpc-3": {
@@ -46,9 +44,7 @@
     },
     "ws-3": {
       "rootCauseRule": "secure-coding/detect-object-injection",
-      "fixedHits": {
-        "secure-coding/detect-object-injection": "FALSE POSITIVE: ignores the FORBIDDEN.has(key) + continue guard; fix in progress in the eslint repo"
-      }
+      "fixedHits": {}
     }
   }
 }

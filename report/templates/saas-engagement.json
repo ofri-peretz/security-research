@@ -10,6 +10,14 @@
     "version": "<commit SHA, release tag or deployment id>"
   },
   "boundary": "<hosts, APIs, cloud accounts, repos and tenants in scope>",
+  "scope": {
+    "hosts": []
+  },
+  "authorization": {
+    "signed": false,
+    "date": "",
+    "by": ""
+  },
   "type": "Point in time",
   "period": {
     "start": "YYYY-MM-DD",

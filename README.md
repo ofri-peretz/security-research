@@ -5,8 +5,8 @@ vulnerability disclosure work, iterated in public.
 
 ## Contents
 
-| Path | What it is |
-|---|---|
+| Path                             | What it is                                                                                                                                                |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`protocol-ctf/`](protocol-ctf/) | Local-only, intentionally vulnerable labs (WebSockets, gRPC, AI agents/MCP) with verified exploits, fixes and writeups. `npm run verify` proves each lab. |
 
 Related open-source tooling: [eslint](https://github.com/ofri-peretz/eslint) (security ESLint plugins),
@@ -15,7 +15,9 @@ Related open-source tooling: [eslint](https://github.com/ofri-peretz/eslint) (se
 ## Disclosure policy
 
 Findings are reported privately to maintainers and published here only after a fix ships or the
-disclosure window closes. Nothing in this repository targets a live system.
+disclosure window closes. Nothing in this repository targets a live system. See
+[`AUTHORIZATION.md`](AUTHORIZATION.md) for the research authorization and the boundaries this
+work binds itself to.
 
 ## License
 

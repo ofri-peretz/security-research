@@ -435,17 +435,17 @@ Findings not listed were not retested. This letter is not a SOC 2 report. Only a
 }
 
 /**
- * An attestation letter: one page a client sends to prospects. It carries counts only. No finding
+ * An assessment summary: one page a client sends to prospects. It carries counts only. No finding
  * title, location, weakness, or exploit text may appear here; a test enforces it.
  */
-export function attestationLetter({ engagement: e, findings: list, date }) {
+export function assessmentSummary({ engagement: e, findings: list, date }) {
   const findings = list.map((f) => ({ ...f, label: statusLabel(f) }));
   const labels = [...new Set(findings.map((f) => f.label))];
   const cov = e.coverage ?? [];
   const tested = cov.filter((c) => c.result === 'pass' || c.result === 'fail');
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Attestation letter: ${esc(e.client)}</title>
+<title>Assessment summary: ${esc(e.client)}</title>
 <style>
   body { font: 15px/1.55 system-ui, sans-serif; color: #1a1d21; max-width: 46rem; margin: 2.5rem auto; padding: 0 1.25rem; }
   h1 { color: #1f4e79; font-size: 1.6rem; margin-bottom: .25rem; }
@@ -460,7 +460,7 @@ export function attestationLetter({ engagement: e, findings: list, date }) {
     @page { size: A4; margin: 18mm 16mm; }
   }
 </style></head><body>
-<h1>Security assessment attestation</h1>
+<h1>Security assessment summary</h1>
 <p>${esc(date)}</p>
 <table>
   <tbody>
@@ -482,7 +482,7 @@ export function attestationLetter({ engagement: e, findings: list, date }) {
   <thead><tr><th>Status</th><th class="num">Findings</th></tr></thead>
   <tbody>${labels.map((l) => `<tr><td>${esc(l)}</td><td class="num">${findings.filter((f) => f.label === l).length}</td></tr>`).join('') || '<tr><td>No findings</td><td class="num">0</td></tr>'}</tbody>
 </table>
-<p class="notice"><strong>This is not a SOC 2 report.</strong> Only a licensed CPA firm can issue one. This letter summarizes
+<p class="notice"><strong>This is not a SOC 2 report.</strong> Only a licensed CPA firm can issue one. This summary describes
 a point-in-time security assessment and is evidence an auditor or prospect may consider. Finding details are confidential
 and are shared only with ${esc(e.client)}.</p>
 <p>${esc(e.tester.name)}</p>

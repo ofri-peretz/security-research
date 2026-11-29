@@ -11,10 +11,16 @@ const sshKeygenMissing =
   spawnSync('ssh-keygen', ['-?'], { encoding: 'utf8' }).error?.code ===
   'ENOENT';
 
+// Locally a missing ssh-keygen skips the signing test. In CI it must fail, or a runner image
+// without it would let the signature path go untested while the suite stays green.
 test(
-  'auditor outputs: control matrix, attestation letter, and a signature that verifies',
-  { skip: sshKeygenMissing && 'ssh-keygen is not installed' },
+  'auditor outputs: control matrix, assessment summary, and a signature that verifies',
+  {
+    skip: sshKeygenMissing && !process.env.CI && 'ssh-keygen is not installed',
+  },
   () => {
+    if (process.env.CI)
+      assert.ok(!sshKeygenMissing, 'ssh-keygen must be installed in CI');
     const h = tmp();
     const cli = (...args) =>
       spawnSync(process.execPath, [CLI, ...args], {
@@ -81,8 +87,27 @@ test(
         path.join(dir, 'findings.json'),
         JSON.stringify({ findings: [finding], triage: {} }),
       );
-      assert.equal(cli('attest', 'acme').status, 1, 'no letter before a build');
+      assert.equal(
+        cli('summary', 'acme').status,
+        1,
+        'no summary before a build',
+      );
+      assert.equal(cli('attest', 'acme').status, 1, 'attest is gone');
       assert.equal(cli('sign', 'acme', '--key', 'x').status, 1);
+      const bad = structuredClone(finding);
+      bad.soc2 = ['CC9.9'];
+      fs.writeFileSync(
+        path.join(dir, 'findings.json'),
+        JSON.stringify({ findings: [bad], triage: {} }),
+      );
+      const refused = cli('build', 'acme');
+      assert.equal(refused.status, 1, 'an unknown SOC 2 control is refused');
+      assert.match(refused.stderr, /CC9\.9/);
+      assert.match(refused.stderr, /controls\.json/);
+      fs.writeFileSync(
+        path.join(dir, 'findings.json'),
+        JSON.stringify({ findings: [finding], triage: {} }),
+      );
       const built = cli('build', 'acme');
       assert.equal(built.status, 0, built.stderr);
 
@@ -105,9 +130,9 @@ test(
         /<h2>Control matrix<\/h2>/,
       );
 
-      assert.equal(cli('attest', 'acme', '--date', '2026-12-06').status, 0);
+      assert.equal(cli('summary', 'acme', '--date', '2026-12-06').status, 0);
       const letter = fs.readFileSync(
-        path.join(dir, 'out', 'attestation-letter.html'),
+        path.join(dir, 'out', 'assessment-summary.html'),
         'utf8',
       );
       for (const secret of [
@@ -119,6 +144,7 @@ test(
       ])
         assert.ok(!letter.includes(secret), `letter leaks ${secret}`);
       assert.match(letter, /not a SOC 2 report/);
+      assert.doesNotMatch(letter, /attest/i);
 
       const key = path.join(h, 'tester_key');
       const gen = spawnSync(
@@ -130,6 +156,41 @@ test(
       const signed = cli('sign', 'acme', '--key', key, '--identity', 'tester');
       assert.equal(signed.status, 0, signed.stderr);
       assert.match(signed.stdout, /ssh-keygen -Y verify/);
+      assert.ok(fs.existsSync(path.join(dir, 'out', 'controls.json.sig')));
+      assert.ok(
+        !fs.existsSync(path.join(dir, 'out', 'retest-letter.html.sig')),
+      );
+
+      // A retest letter, once written, is signed too. The recipe quotes a hostile principal.
+      assert.equal(
+        cli(
+          'retest',
+          'acme',
+          'F-01',
+          '--commit',
+          'abc1234',
+          '--result',
+          'fail',
+          '--by',
+          'Tester One',
+          '--evidence',
+          'still readable',
+        ).status,
+        0,
+      );
+      assert.equal(cli('letter', 'acme').status, 0);
+      const odd = `O'Brien Test`;
+      const resigned = cli('sign', 'acme', '--key', key, '--identity', odd);
+      assert.equal(resigned.status, 0, resigned.stderr);
+      assert.ok(fs.existsSync(path.join(dir, 'out', 'retest-letter.html.sig')));
+      assert.ok(
+        resigned.stdout.includes(`-I 'O'\\''Brien Test'`),
+        resigned.stdout,
+      );
+      assert.ok(
+        resigned.stdout.includes(`'O'\\''Brien Test ssh-ed25519 `),
+        resigned.stdout,
+      );
 
       const allowed = path.join(h, 'allowed_signers');
       fs.writeFileSync(
@@ -159,7 +220,9 @@ test(
       for (const name of [
         'report.json',
         'report.html',
-        'attestation-letter.html',
+        'assessment-summary.html',
+        'controls.json',
+        'retest-letter.html',
       ])
         assert.equal(verify(name).status, 0, `${name}: ${verify(name).stderr}`);
       fs.appendFileSync(

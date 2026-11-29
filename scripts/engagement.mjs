@@ -7,13 +7,13 @@
 //   npm run engagement -- build <slug> [--previous <earlier report.json>]
 //   npm run engagement -- retest <slug> <F-id> --commit <sha> --result pass|fail --by "<name>" --evidence "<what you saw>"
 //   npm run engagement -- letter <slug>
-//   npm run engagement -- attest <slug> [--date YYYY-MM-DD]
+//   npm run engagement -- summary <slug> [--date YYYY-MM-DD]
 //   npm run engagement -- sign <slug> --key <private key> [--identity <principal>]
 //
 // Workspace: engagement.json, findings.json, manual.json (manual test results, M-01…),
 // tool/*.sarif (scanner output), evidence/, scoping.md and authorization.md (send to the client),
 // out/ (report.html, report.json, controls.json, retest-letter.html,
-// attestation-letter.html, and the .sig files from sign).
+// assessment-summary.html, and the .sig files from sign: one per file present).
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -24,10 +24,13 @@ import {
   render,
   enrich,
   retestLetter,
-  attestationLetter,
+  assessmentSummary,
 } from '../report/render.mjs';
-import { controlMatrix } from '../report/controls.mjs';
+import { controlMatrix, unknownCitations } from '../report/controls.mjs';
 import * as E from './lib/engagement.mjs';
+
+/** One shell word: single-quoted, with each embedded single quote written as '\''. */
+const shellQuote = (s) => `'${String(s).replaceAll("'", `'\\''`)}'`;
 
 const { values: o, positionals } = parseArgs({
   allowPositionals: true,
@@ -116,6 +119,11 @@ const commands = {
       fail(
         `${slug}: report refused, ${errors.length} problem(s):\n  ✖ ${errors.join('\n  ✖ ')}`,
       );
+    const badCitations = unknownCitations(findings.findings);
+    if (badCitations.length)
+      fail(
+        `${slug}: report refused, ${badCitations.length} problem(s):\n  ✖ ${badCitations.join('\n  ✖ ')}`,
+      );
     const cur = { engagement, findings: enrich(findings.findings) };
     const changes = o.previous
       ? E.diffReports(JSON.parse(fs.readFileSync(o.previous, 'utf8')), cur)
@@ -193,31 +201,37 @@ const commands = {
     console.log(`${slug}: ${path.join(dir, 'out', 'retest-letter.html')}`);
   },
 
-  attest() {
+  summary() {
     if (!fs.existsSync(path.join(dir, 'out', 'report.json')))
       fail(`${slug}: build the report first: engagement build ${slug}`);
     const report = json(path.join('out', 'report.json'));
     write(
-      path.join('out', 'attestation-letter.html'),
-      attestationLetter({
+      path.join('out', 'assessment-summary.html'),
+      assessmentSummary({
         engagement: report.engagement,
         findings: report.findings,
         date: o.date ?? today,
       }),
     );
-    console.log(`${slug}: ${path.join(dir, 'out', 'attestation-letter.html')}`);
+    console.log(`${slug}: ${path.join(dir, 'out', 'assessment-summary.html')}`);
   },
 
   sign() {
     const key = o.key ?? fail('--key <path to the private key> is required');
     const principal = o.identity ?? 'tester';
-    const files = ['report.json', 'report.html', 'attestation-letter.html'].map(
-      (f) => path.join(dir, 'out', f),
+    // The report, its data and the summary are required; the control matrix and the retest
+    // letter are signed whenever they are in out/.
+    const required = ['report.json', 'report.html', 'assessment-summary.html'];
+    const optional = ['controls.json', 'retest-letter.html'].filter((f) =>
+      fs.existsSync(path.join(dir, 'out', f)),
+    );
+    const files = [...required, ...optional].map((f) =>
+      path.join(dir, 'out', f),
     );
     const missing = files.filter((f) => !fs.existsSync(f));
     if (missing.length)
       fail(
-        `${slug}: nothing to sign yet, missing: ${missing.map((f) => path.basename(f)).join(', ')} (run build, then attest)`,
+        `${slug}: nothing to sign yet, missing: ${missing.map((f) => path.basename(f)).join(', ')} (run build, then summary)`,
       );
     for (const f of files) {
       fs.rmSync(`${f}.sig`, { force: true });
@@ -235,11 +249,12 @@ const commands = {
     console.log(
       `${slug}: signed ${files.map((f) => path.basename(f)).join(', ')} (.sig files beside them)`,
     );
+    const names = files.map((f) => path.basename(f));
     console.log(`
 To verify (the reader needs your public key, shared out of band):
-  echo "${principal} ${pub}" > allowed_signers
-  ssh-keygen -Y verify -f allowed_signers -I ${principal} -n security-report -s report.html.sig < report.html
-Repeat for report.json and attestation-letter.html. Any edit to a file makes its check fail.`);
+  echo ${shellQuote(`${principal} ${pub}`)} > allowed_signers
+  ssh-keygen -Y verify -f allowed_signers -I ${shellQuote(principal)} -n security-report -s report.html.sig < report.html
+Repeat for ${names.filter((n) => n !== 'report.html').join(', ')}. Any edit to a file makes its check fail.`);
   },
 };
 

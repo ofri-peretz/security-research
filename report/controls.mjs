@@ -14,6 +14,23 @@ const MAP = JSON.parse(
 );
 export const STANDARDS = MAP.standards;
 
+/** Control IDs a tester may cite on a finding, by standard. */
+export const KNOWN = Object.fromEntries(
+  Object.entries(MAP.controls).map(([k, v]) => [k, new Set(Object.keys(v))]),
+);
+
+/** Citations on findings that controls.json does not know, as readable problems. */
+export function unknownCitations(findings) {
+  return findings.flatMap((f) =>
+    (f.soc2 ?? [])
+      .filter((c) => !KNOWN.SOC2.has(c))
+      .map(
+        (c) =>
+          `${f.id}: SOC 2 criterion "${c}" is not in report/data/controls.json; check the ID, or add it there with its title after review`,
+      ),
+  );
+}
+
 const EVIDENCE = new Set(['pass', 'fail']);
 
 /**
@@ -21,6 +38,8 @@ const EVIDENCE = new Set(['pass', 'fail']);
  * @returns {{rows: object[]}} one row per control with evidence, in standard then control order
  */
 export function controlMatrix({ engagement, findings }) {
+  const unknown = unknownCitations(findings);
+  if (unknown.length) throw new Error(unknown.join('\n'));
   const rows = new Map();
   const row = (standard, control) => {
     const key = `${standard}\u0000${control}`;
@@ -28,9 +47,7 @@ export function controlMatrix({ engagement, findings }) {
       rows.set(key, {
         standard,
         control,
-        title:
-          MAP.controls[standard]?.[control] ??
-          'Cited by the tester on a finding',
+        title: MAP.controls[standard][control],
         coverage: [],
         findings: [],
       });
@@ -56,6 +73,8 @@ export function controlMatrix({ engagement, findings }) {
   for (const f of findings) {
     const entry = { id: f.id, severity: f.severity, status: statusOf(f) };
     add('findings', entry, MAP.everyFinding);
+    // "Corrected and retested" is only true once a retest passed.
+    if (f.status === 'retested') add('findings', entry, MAP.retestedFinding);
     add('findings', entry, itemOf.get(f.id) ?? {});
     if (f.soc2?.length) add('findings', entry, { SOC2: f.soc2 });
   }

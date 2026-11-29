@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { score, parseVector } from './cvss.mjs';
 import { validate, validateCoverage, CWE } from './validate.mjs';
-import { render, statusLabel, enrich, attestationLetter } from './render.mjs';
+import { render, statusLabel, enrich, assessmentSummary } from './render.mjs';
 import { controlMatrix } from './controls.mjs';
 import { plainMessage, resultsOf } from './sarif.mjs';
 
@@ -357,9 +357,51 @@ test('the control matrix maps coverage and findings to SOC 2, ISO 27001, PCI DSS
   assert.ok(rowOf(m, 'HIPAA', '164.308(a)(8)'));
   const f = rowOf(m, 'SOC2', 'CC7.1').findings.find((x) => x.id === 'F-01');
   assert.ok(f.severity && f.status);
-  assert.equal(rowOf(m, 'PCI-DSS', '11.4.4').findings.length, 10);
+  // 11.4.4 says "corrected and retested": only findings whose retest passed may cite it.
+  const ids = (list) => list.map((x) => x.id).sort();
+  assert.deepEqual(
+    ids(rowOf(m, 'PCI-DSS', '11.4.4').findings),
+    ids(
+      m.rows
+        .find((r) => r.control === 'CC7.1')
+        .findings.filter(
+          (x) =>
+            x.status === 'Fixed and retested' ||
+            x.status === 'Reference fix verified',
+        ),
+    ),
+  );
   assert.ok(m.rows.every((r) => !r.coverage.some((c) => c.id === 'D-06')));
   assert.ok(m.rows.every((r) => r.title));
+});
+
+test('PCI DSS 11.4.4 is claimed for a retested finding and never for an open one', () => {
+  const input = matrixInput();
+  const [first, second] = input.findings;
+  first.status = 'open';
+  delete first.retest;
+  second.status = 'retested';
+  const m = controlMatrix(input);
+  const cited = (control) =>
+    (rowOf(m, 'PCI-DSS', control)?.findings ?? []).map((x) => x.id);
+  assert.ok(cited('11.4.4').includes(second.id));
+  assert.ok(!cited('11.4.4').includes(first.id));
+  // HIPAA risk management is a risk statement, not a remediation claim: both keep it, in neutral words.
+  const hipaa = rowOf(m, 'HIPAA', '164.308(a)(1)(ii)(B)');
+  assert.ok(hipaa.findings.some((x) => x.id === first.id));
+  assert.ok(hipaa.findings.some((x) => x.id === second.id));
+  assert.doesNotMatch(hipaa.title, /correct|fix|remediat|resolv|retest/i);
+});
+
+test('a finding that cites an unknown SOC 2 control is refused', () => {
+  const input = matrixInput();
+  input.findings[0].soc2 = ['CC7.1', 'CC9.9'];
+  assert.throws(
+    () => controlMatrix(input),
+    /CC9\.9.*not in report\/data\/controls\.json/s,
+  );
+  input.findings[0].soc2 = ['CC6.1', 'CC7.1'];
+  assert.doesNotThrow(() => controlMatrix(input));
 });
 
 test('the report renders the control matrix section', () => {
@@ -369,10 +411,10 @@ test('the report renders the control matrix section', () => {
   assert.match(html, /@media print/);
 });
 
-test('the attestation letter holds no finding detail and says it is not a SOC 2 report', () => {
+test('the assessment summary holds no finding detail and says it is not a SOC 2 report', () => {
   const input = base();
   const findings = enrich(input.findings.findings);
-  const letter = attestationLetter({
+  const letter = assessmentSummary({
     engagement: input.engagement,
     findings,
     date: '2026-12-01',
@@ -395,6 +437,9 @@ test('the attestation letter holds no finding detail and says it is not a SOC 2 
       );
   for (const w of where) assert.ok(!letter.includes(w), `letter leaks ${w}`);
   assert.match(letter, /not a SOC 2 report/);
+  assert.doesNotMatch(letter, /attest/i);
+  assert.match(letter, /<title>Assessment summary: /);
+  assert.match(letter, /<h1>Security assessment summary<\/h1>/);
   assert.match(letter, /Not independent/);
   assert.match(letter, /@media print/);
   assert.match(letter, /Critical/);

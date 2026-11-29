@@ -45,7 +45,7 @@
       "11.4.4": "Exploitable vulnerabilities are corrected and retested"
     },
     "HIPAA": {
-      "164.308(a)(1)(ii)(B)": "Risk management",
+      "164.308(a)(1)(ii)(B)": "Risk management (a risk identified by testing; reduction is not asserted)",
       "164.308(a)(8)": "Evaluation"
     }
   },
@@ -58,8 +58,10 @@
   "everyFinding": {
     "SOC2": ["CC7.1"],
     "ISO27001": ["8.8"],
-    "PCI-DSS": ["11.4.4"],
     "HIPAA": ["164.308(a)(1)(ii)(B)"]
+  },
+  "retestedFinding": {
+    "PCI-DSS": ["11.4.4"]
   },
   "items": {
     "D-01": { "SOC2": ["CC6.6"], "ISO27001": ["8.9"], "PCI-DSS": ["11.4.3"] },

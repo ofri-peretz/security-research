@@ -9,9 +9,9 @@ result; it hasn't been through the usual Design→Build acceptance.
 
 # Auditor-ready outputs: spec
 
-A control matrix, an attestation letter, and signed reports, all derived from an engagement that
-already passes `engagement build`. Nothing here is an attestation of compliance: every output says
-it is evidence for the client's auditor.
+A control matrix, an assessment summary, and signed reports, all derived from an engagement that
+already passes `engagement build`. Nothing here is an attestation or a SOC 2 report; only a CPA firm issues those. Every output says
+it is evidence for the client's auditor, and none uses the word "attestation".
 
 ## Decisions
 
@@ -21,25 +21,32 @@ it is evidence for the client's auditor.
 2. **Only coverage with a result of `pass` or `fail` is evidence.** `n/a` and `out-of-scope`
    items never appear in the matrix.
 3. **A finding gets** the finding baseline, the mapping of the coverage item that produced it, and
-   any SOC 2 criteria the tester tagged on it.
+   any SOC 2 criteria the tester tagged on it. PCI DSS 11.4.4 ("corrected and retested") is added
+   only when the finding's status is `retested`. Every tagged SOC 2 ID must exist in
+   `controls.json`; an unknown ID refuses `build` (and `controlMatrix`) with the ID and the file
+   to extend. HIPAA 164.308(a)(1)(ii)(B) stays on every finding, titled as a risk identified by
+   testing, with no claim that the risk was reduced.
 4. **The matrix is built by `report/controls.mjs`** (`controlMatrix`) and used by two outputs:
    a "Control matrix" section in `report.html` and `out/controls.json`. `controls.json` carries
    finding IDs, severity and status only, no titles.
-5. **The attestation letter** (`attestationLetter` in `report/render.mjs`) is built from
+5. **The assessment summary** (`assessmentSummary` in `report/render.mjs`, `engagement summary`,
+   `out/assessment-summary.html`) is built from
    `out/report.json`, so its counts match the signed report. It holds client, target and version,
    test window, methodology, tester and independence, counts by severity and by status, and the
    not-a-SOC-2-report statement. It never holds a finding ID, title, location, CWE or exploit text.
 6. **Signing** uses `ssh-keygen -Y sign -n security-report` over `report.json`, `report.html` and
-   `attestation-letter.html`, writing `<file>.sig`. `sign` refuses if any of the three is missing,
-   and prints the `ssh-keygen -Y verify` commands. No new dependency.
+   `assessment-summary.html`, plus `controls.json` and `retest-letter.html` when they are in
+   `out/`, writing `<file>.sig`. `sign` refuses if any of the first three is missing, and prints
+   the `ssh-keygen -Y verify` commands with the principal and public key shell-quoted. No new
+   dependency.
 7. **Print.** The report keeps its `@media print` block (rows no longer split across pages); the
    letter gets its own, with an A4 `@page`.
 
 ## Files
 
 - `report/data/controls.json`, `report/controls.mjs` (new)
-- `report/render.mjs`: control matrix section, `attestationLetter`, print rules
-- `scripts/engagement.mjs`: `attest`, `sign`, and `controls.json` written by `build`
+- `report/render.mjs`: control matrix section, `assessmentSummary`, print rules
+- `scripts/engagement.mjs`: `summary`, `sign`, and `controls.json` written by `build`
 - `report/dogfood/out/report.html`: regenerated golden
 - Tests: `report/report.test.mjs`, `scripts/auditor-outputs.test.mjs`
 
@@ -75,10 +82,10 @@ test was run from. Mappings the author was unsure of were left out, not guessed.
 ## Tests
 
 - Control matrix rows for a fixture: standards present, D-04 reaches CC6.3, `n/a` items are not
-  evidence, every finding reaches PCI 11.4.4.
+  evidence, only retested findings reach PCI 11.4.4, an open one does not; an unknown SOC 2 ID is refused.
 - The report renders the matrix section and a print block.
-- Confidentiality: from the dogfood findings, the letter contains no title, CWE ID or name,
+- Confidentiality: from the dogfood findings, the summary contains no title, CWE ID or name,
   exploit scenario, description, finding ID or location.
-- End to end: `build` writes `controls.json`; `attest` refuses before a build; `sign` refuses
-  without outputs; a throwaway ed25519 key signs all three files, `ssh-keygen -Y verify` passes,
-  and an edit to `report.html` fails verification (skipped only if `ssh-keygen` is missing).
+- End to end: `build` writes `controls.json`; `summary` refuses before a build and `build` refuses an unknown SOC 2 ID; `sign` refuses
+  without outputs; a throwaway ed25519 key signs the report, summary, matrix and retest letter, the verify recipe quotes a principal with a space and a quote, `ssh-keygen -Y verify` passes,
+  and an edit to `report.html` fails verification (skipped locally if `ssh-keygen` is missing; a failure when `CI` is set).

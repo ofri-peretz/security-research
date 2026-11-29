@@ -4,6 +4,10 @@ Researched 2026-11-26 from primary sources where they could be reached. **Unveri
 claim that rests on secondary sources; confirm those with a CPA before the report schema depends
 on them. Editions move, so every report cites the edition and date it maps to.
 
+[mapping.md](./mapping.md) cross-references every CWE our rules report with its OWASP Top 10
+category, CWE Top 25 rank and the CVEs we claim, with NVD's CVSS. `npm run reconcile`
+regenerates it weekly from MITRE and NVD.
+
 ## SOC 2
 
 - **Only a licensed CPA firm issues a SOC 2 report** (an attestation). We supply evidence the

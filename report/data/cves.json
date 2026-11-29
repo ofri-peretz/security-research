@@ -1,0 +1,1142 @@
+{
+  "$comment": "Reviewed claims that a rule catches a real CVE (rule null = gap). Seeded from eslint benchmarks/lib/mappings/cve-examples.json. The nvd block is fetched by scripts/reconcile-standards.mjs, never hand-edited. formerRule: the seed named a rule no published plugin ships, so the claim is a gap until that rule exists.",
+  "claims": [
+    {
+      "cve": "CVE-2015-9235",
+      "rule": "jwt-security/no-algorithm-none",
+      "caught": true,
+      "summary": "jsonwebtoken algorithm-none confusion (the canonical 'none' bypass)"
+    },
+    {
+      "cve": "CVE-2015-9235",
+      "rule": null,
+      "formerRule": "jwt/no-skip-verification",
+      "caught": false,
+      "summary": "jsonwebtoken skip-verify variant — algorithm none + missing verify"
+    },
+    {
+      "cve": "CVE-2017-1000028",
+      "rule": null,
+      "formerRule": "node-security/no-path-traversal",
+      "caught": false,
+      "summary": "Path traversal in numerous Node.js HTTP frameworks via decoded URI components"
+    },
+    {
+      "cve": "CVE-2017-1002101",
+      "rule": "secure-coding/no-unsafe-deserialization",
+      "caught": true,
+      "summary": "node-serialize remote code execution via unsafe deserialization"
+    },
+    {
+      "cve": "CVE-2017-15010",
+      "rule": null,
+      "formerRule": "crypto/no-static-salt",
+      "caught": false,
+      "summary": "tough-cookie static salt enabling rainbow-table attacks"
+    },
+    {
+      "cve": "CVE-2017-16026",
+      "rule": null,
+      "formerRule": "secure-coding/no-eval",
+      "caught": false,
+      "summary": "request-promise-core code injection via eval()"
+    },
+    {
+      "cve": "CVE-2017-16026",
+      "rule": null,
+      "formerRule": "secure-coding/no-eval-callback",
+      "caught": false,
+      "summary": "request-promise-core code injection via eval()"
+    },
+    {
+      "cve": "CVE-2017-16028",
+      "rule": null,
+      "formerRule": "secure-coding/no-insecure-randomness",
+      "caught": false,
+      "summary": "react-marked-markdown weak random for token generation"
+    },
+    {
+      "cve": "CVE-2017-16114",
+      "rule": null,
+      "formerRule": "secure-coding/no-redos",
+      "caught": false,
+      "summary": "marked ReDoS via crafted input to inline regex"
+    },
+    {
+      "cve": "CVE-2017-16614",
+      "rule": "express-security/require-helmet",
+      "caught": "partial",
+      "summary": "lodash.template XSS via missing security headers in Express setup"
+    },
+    {
+      "cve": "CVE-2017-7536",
+      "rule": "postgresql-security/no-unsafe-query",
+      "caught": true,
+      "summary": "node-postgres SQL injection through tagged template misuse"
+    },
+    {
+      "cve": "CVE-2017-7536",
+      "rule": "secure-coding/no-sql-injection",
+      "caught": true,
+      "summary": "node-postgres SQL injection through tagged template misuse"
+    },
+    {
+      "cve": "CVE-2018-1000620",
+      "rule": "node-security/no-static-iv",
+      "caught": true,
+      "summary": "AES static IV in cryptiles library — predictable ciphertext"
+    },
+    {
+      "cve": "CVE-2018-16487",
+      "rule": "secure-coding/detect-object-injection",
+      "caught": true,
+      "summary": "lodash prototype-pollution in defaultsDeep"
+    },
+    {
+      "cve": "CVE-2018-3717",
+      "rule": null,
+      "formerRule": "node-security/no-child-process-shell-injection",
+      "caught": false,
+      "summary": "Macaca-electron command injection via spawn shell flag"
+    },
+    {
+      "cve": "CVE-2018-3717",
+      "rule": "node-security/no-shell-injection",
+      "caught": true,
+      "summary": "Macaca-electron command injection via spawn shell flag"
+    },
+    {
+      "cve": "CVE-2018-3721",
+      "rule": null,
+      "formerRule": "secure-coding/no-prototype-pollution",
+      "caught": false,
+      "summary": "lodash prototype pollution via _.set / _.setWith"
+    },
+    {
+      "cve": "CVE-2018-3737",
+      "rule": "node-security/no-ssrf",
+      "caught": true,
+      "summary": "https-proxy-agent SSRF via crafted proxy URL"
+    },
+    {
+      "cve": "CVE-2018-6055",
+      "rule": null,
+      "formerRule": "browser-security/no-postmessage-wildcard",
+      "caught": false,
+      "summary": "postMessage to wildcard origin in Chrome extension"
+    },
+    {
+      "cve": "CVE-2018-6389",
+      "rule": null,
+      "formerRule": "browser-security/no-target-blank-noopener",
+      "caught": false,
+      "summary": "Reverse-tabnabbing class — target=_blank without rel=noopener"
+    },
+    {
+      "cve": "CVE-2018-9989",
+      "rule": "postgresql-security/no-hardcoded-credentials",
+      "caught": true,
+      "summary": "Hardcoded admin credentials in industrial automation (PG-adjacent)"
+    },
+    {
+      "cve": "CVE-2018-9989",
+      "rule": "secure-coding/no-hardcoded-credentials",
+      "caught": true,
+      "summary": "Hardcoded admin credentials in industrial automation product (Allen-Bradley)"
+    },
+    {
+      "cve": "CVE-2019-10744",
+      "rule": null,
+      "formerRule": "browser-security/no-document-write",
+      "caught": false,
+      "summary": "lodash document.write XSS via templates"
+    },
+    {
+      "cve": "CVE-2019-10744",
+      "rule": "secure-coding/detect-object-injection",
+      "caught": true,
+      "summary": "lodash prototype-pollution via _.defaultsDeep / _.merge / _.mergeWith"
+    },
+    {
+      "cve": "CVE-2019-10744",
+      "rule": null,
+      "formerRule": "secure-coding/no-prototype-pollution",
+      "caught": false,
+      "summary": "lodash.defaultsDeep prototype pollution"
+    },
+    {
+      "cve": "CVE-2019-10747",
+      "rule": null,
+      "formerRule": "node-security/no-deep-eql-injection",
+      "caught": false,
+      "summary": "set-value prototype pollution via deep object access"
+    },
+    {
+      "cve": "CVE-2019-10854",
+      "rule": null,
+      "formerRule": "mongodb-security/no-find-without-projection",
+      "caught": false,
+      "summary": "Mongoose information disclosure via unfiltered find()"
+    },
+    {
+      "cve": "CVE-2019-10854",
+      "rule": "mongodb-security/no-unsafe-query",
+      "caught": true,
+      "summary": "Mongoose NoSQL injection via crafted user input in $where"
+    },
+    {
+      "cve": "CVE-2019-15604",
+      "rule": "postgresql-security/prevent-double-release",
+      "caught": "partial",
+      "summary": "Connection lifecycle bug class — double-release exhausting pool capacity (same family in Node TLS)"
+    },
+    {
+      "cve": "CVE-2019-15605",
+      "rule": "node-security/no-shell-injection",
+      "caught": "partial",
+      "summary": "Node.js HTTP request smuggling via shell metacharacters"
+    },
+    {
+      "cve": "CVE-2019-7609",
+      "rule": "secure-coding/no-unsafe-deserialization",
+      "caught": "partial",
+      "summary": "Kibana code execution via unsafe deserialization in canvas plugin"
+    },
+    {
+      "cve": "CVE-2020-7660",
+      "rule": null,
+      "formerRule": "secure-coding/no-eval",
+      "caught": false,
+      "summary": "serialize-javascript prototype-pollution via crafted input to JSON.stringify polyfill"
+    },
+    {
+      "cve": "CVE-2020-7733",
+      "rule": null,
+      "formerRule": "node-security/no-insecure-tls",
+      "caught": false,
+      "summary": "request library TLS validation bypass"
+    },
+    {
+      "cve": "CVE-2020-7733",
+      "rule": "postgresql-security/no-insecure-ssl",
+      "caught": true,
+      "summary": "request library TLS validation bypass — same family as PG ssl: false"
+    },
+    {
+      "cve": "CVE-2021-23337",
+      "rule": null,
+      "formerRule": "secure-coding/no-stack-trace-exposure",
+      "caught": false,
+      "summary": "lodash template stack-trace exposure via uncaught error"
+    },
+    {
+      "cve": "CVE-2021-23358",
+      "rule": null,
+      "formerRule": "secure-coding/no-redos",
+      "caught": false,
+      "summary": "underscore template ReDoS"
+    },
+    {
+      "cve": "CVE-2021-3162",
+      "rule": "secure-coding/no-hardcoded-credentials",
+      "caught": true,
+      "summary": "Hardcoded password in Cisco SD-WAN"
+    },
+    {
+      "cve": "CVE-2021-44906",
+      "rule": null,
+      "formerRule": "node-security/no-child-process-shell-injection",
+      "caught": false,
+      "summary": "minimist prototype-pollution → command injection downstream"
+    },
+    {
+      "cve": "CVE-2022-1388",
+      "rule": "secure-coding/no-hardcoded-credentials",
+      "caught": "partial — would catch the credential, not the routing bug",
+      "summary": "F5 BIG-IP iControl REST hardcoded auth bypass"
+    },
+    {
+      "cve": "CVE-2022-21664",
+      "rule": null,
+      "formerRule": "secure-coding/no-insecure-randomness",
+      "caught": false,
+      "summary": "WordPress weak nonce generation"
+    },
+    {
+      "cve": "CVE-2022-23529",
+      "rule": "jwt-security/no-algorithm-none",
+      "caught": true,
+      "summary": "jsonwebtoken — verify with none algorithm pre-2022"
+    },
+    {
+      "cve": "CVE-2022-23529",
+      "rule": "jwt-security/no-weak-secret",
+      "caught": true,
+      "summary": "jsonwebtoken weak-key acceptance pre-9.0"
+    },
+    {
+      "cve": "CVE-2022-24999",
+      "rule": "secure-coding/detect-object-injection",
+      "caught": "partial",
+      "summary": "Express qs prototype-pollution on URL parameters"
+    },
+    {
+      "cve": "CVE-2022-24999",
+      "rule": null,
+      "formerRule": "secure-coding/no-prototype-pollution",
+      "caught": false,
+      "summary": "Express qs prototype pollution on URL parameters"
+    },
+    {
+      "cve": "CVE-2023-26115",
+      "rule": null,
+      "formerRule": "node-security/no-path-traversal",
+      "caught": false,
+      "summary": "Path traversal in popular Node.js static-file middleware"
+    },
+    {
+      "cve": "CVE-2023-26136",
+      "rule": "browser-security/no-innerhtml",
+      "caught": "partial",
+      "summary": "tough-cookie prototype-pollution via Cookie parser, attacker-controlled string flowing into innerHTML"
+    },
+    {
+      "cve": "CVE-2023-26136",
+      "rule": null,
+      "formerRule": "express-security/no-skipped-auth-middleware",
+      "caught": false,
+      "summary": "Express route-order bug allowing unauthenticated access"
+    },
+    {
+      "cve": "CVE-2023-37920",
+      "rule": null,
+      "formerRule": "lambda-security/no-eventbus-injection",
+      "caught": false,
+      "summary": "AWS Lambda IRSA token leak via crafted event payload"
+    },
+    {
+      "cve": "CVE-2023-37920",
+      "rule": null,
+      "formerRule": "lambda-security/no-unbounded-presigned-url",
+      "caught": false,
+      "summary": "AWS Lambda IRSA token leak via crafted event payload"
+    },
+    {
+      "cve": "CVE-2023-44487",
+      "rule": null,
+      "formerRule": "lambda-security/no-secret-logging",
+      "caught": false,
+      "summary": "Lambda function logging entire incoming event including authorization headers"
+    },
+    {
+      "cve": "CVE-2023-46653",
+      "rule": null,
+      "formerRule": "crypto/no-sha1",
+      "caught": false,
+      "summary": "SHA-1 used for password hashing in legacy auth library"
+    },
+    {
+      "cve": "CVE-2023-46653",
+      "rule": null,
+      "formerRule": "crypto/no-weak-hash",
+      "caught": false,
+      "summary": "SHA-1 used for password hashing in legacy auth library"
+    },
+    {
+      "cve": "CVE-2024-21505",
+      "rule": "browser-security/no-permissive-cors",
+      "caught": true,
+      "summary": "Express misconfigured CORS origin: '*' with credentials: true"
+    },
+    {
+      "cve": "CVE-2024-21505",
+      "rule": "express-security/no-permissive-cors",
+      "caught": true,
+      "summary": "Same family — Express CORS '*' with credentials"
+    },
+    {
+      "cve": "CVE-2024-21512",
+      "rule": "node-security/no-ssrf",
+      "caught": true,
+      "summary": "Node-fetch SSRF via redirect to internal IP"
+    },
+    {
+      "cve": "CVE-2024-21513",
+      "rule": "vercel-ai-security/no-unsafe-output-handling",
+      "caught": "partial — JS analog detection",
+      "summary": "LangChain Python — LLM output flowed unsanitized into shell command (prompt injection chain)"
+    },
+    {
+      "cve": "CVE-2024-23645",
+      "rule": "postgresql-security/no-transaction-on-pool",
+      "caught": true,
+      "summary": "Class of bug — transaction split across pool clients corrupting ACID; node-postgres docs warn against this pattern"
+    },
+    {
+      "cve": "CVE-2024-27316",
+      "rule": "browser-security/no-innerhtml",
+      "caught": true,
+      "summary": "Apache HTTP Server reflected XSS via innerHTML in admin UI"
+    },
+    {
+      "cve": "CVE-2024-29007",
+      "rule": null,
+      "formerRule": "crypto/no-md5",
+      "caught": false,
+      "summary": "MD5 used for security-sensitive integrity check"
+    },
+    {
+      "cve": "CVE-2024-29007",
+      "rule": null,
+      "formerRule": "crypto/no-weak-hash",
+      "caught": false,
+      "summary": "MD5 used for security-sensitive integrity check"
+    },
+    {
+      "cve": "CVE-2024-29415",
+      "rule": "mongodb-security/no-unsafe-query",
+      "caught": true,
+      "summary": "MongoDB driver query operator injection"
+    },
+    {
+      "cve": "CVE-2024-29415",
+      "rule": null,
+      "formerRule": "nestjs-security/no-public-decorator-on-sensitive-route",
+      "caught": false,
+      "summary": "NestJS app exposed admin route via missing @UseGuards on a controller method"
+    },
+    {
+      "cve": "CVE-2024-43788",
+      "rule": null,
+      "formerRule": "secure-coding/no-leaked-error-message",
+      "caught": false,
+      "summary": "Webpack-dev-server reflected error message containing path"
+    },
+    {
+      "cve": "CVE-2024-46451",
+      "rule": null,
+      "formerRule": "vercel-ai-security/no-prompt-injection-pattern",
+      "caught": false,
+      "summary": "AI agent framework allowing remote code via LLM-generated tool args (prompt injection)"
+    },
+    {
+      "cve": "CVE-2024-46451",
+      "rule": "vercel-ai-security/no-unsafe-output-handling",
+      "caught": true,
+      "summary": "AI agent framework allowing remote code via LLM-generated tool args"
+    },
+    {
+      "cve": "CVE-2024-46451",
+      "rule": "vercel-ai-security/require-request-timeout",
+      "caught": "partial",
+      "summary": "Same family — missing timeout on LLM-driven external request"
+    },
+    {
+      "cve": "CVE-2024-7340",
+      "rule": "postgresql-security/no-unsafe-query",
+      "caught": true,
+      "summary": "SQL injection in a popular Node ORM via concatenated identifiers"
+    },
+    {
+      "cve": "CVE-2024-7340",
+      "rule": "secure-coding/no-sql-injection",
+      "caught": true,
+      "summary": "SQL injection in a popular Node ORM via concatenated identifiers"
+    },
+    {
+      "cve": "CVE-2025-6514",
+      "rule": null,
+      "caught": false,
+      "summary": "mcp-remote OS command injection via a crafted authorization_endpoint from an untrusted MCP server"
+    }
+  ],
+  "nvd": {
+    "CVE-2015-9235": {
+      "cwes": [
+        "CWE-20",
+        "CWE-327"
+      ],
+      "cvss": {
+        "version": "3.0",
+        "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "score": 9.8,
+        "severity": "CRITICAL"
+      },
+      "status": "Modified",
+      "published": "2018-05-29",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2017-1000028": {
+      "cwes": [
+        "CWE-22"
+      ],
+      "cvss": {
+        "version": "3.0",
+        "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+        "score": 7.5,
+        "severity": "HIGH"
+      },
+      "status": "Modified",
+      "published": "2017-07-17",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2017-1002101": {
+      "cwes": [
+        "CWE-59"
+      ],
+      "cvss": {
+        "version": "3.0",
+        "vector": "CVSS:3.0/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:N",
+        "score": 9.6,
+        "severity": "CRITICAL"
+      },
+      "status": "Modified",
+      "published": "2018-03-13",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2017-15010": {
+      "cwes": [
+        "CWE-400"
+      ],
+      "cvss": {
+        "version": "3.0",
+        "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "score": 7.5,
+        "severity": "HIGH"
+      },
+      "status": "Modified",
+      "published": "2017-10-04",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2017-16026": {
+      "cwes": [
+        "CWE-20",
+        "CWE-201"
+      ],
+      "cvss": {
+        "version": "3.0",
+        "vector": "CVSS:3.0/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",
+        "score": 5.9,
+        "severity": "MEDIUM"
+      },
+      "status": "Modified",
+      "published": "2018-06-04",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2017-16028": {
+      "cwes": [
+        "CWE-330",
+        "CWE-338"
+      ],
+      "cvss": {
+        "version": "3.0",
+        "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+        "score": 5.3,
+        "severity": "MEDIUM"
+      },
+      "status": "Modified",
+      "published": "2018-06-04",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2017-16114": {
+      "cwes": [
+        "CWE-400"
+      ],
+      "cvss": {
+        "version": "3.0",
+        "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "score": 7.5,
+        "severity": "HIGH"
+      },
+      "status": "Modified",
+      "published": "2018-06-07",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2017-16614": {
+      "cwes": [
+        "CWE-918"
+      ],
+      "cvss": {
+        "version": "3.0",
+        "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "score": 9.8,
+        "severity": "CRITICAL"
+      },
+      "status": "Modified",
+      "published": "2018-03-30",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2017-7536": {
+      "cwes": [
+        "CWE-470",
+        "CWE-592"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H",
+        "score": 7,
+        "severity": "HIGH"
+      },
+      "status": "Modified",
+      "published": "2018-01-10",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2018-1000620": {
+      "cwes": [
+        "CWE-331"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "score": 9.8,
+        "severity": "CRITICAL"
+      },
+      "status": "Modified",
+      "published": "2018-07-09",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2018-16487": {
+      "cwes": [
+        "CWE-400"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:L",
+        "score": 5.6,
+        "severity": "MEDIUM"
+      },
+      "status": "Modified",
+      "published": "2019-02-01",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2018-3717": {
+      "cwes": [
+        "CWE-79"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:C/C:L/I:L/A:N",
+        "score": 5.4,
+        "severity": "MEDIUM"
+      },
+      "status": "Modified",
+      "published": "2018-06-07",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2018-3721": {
+      "cwes": [
+        "CWE-1321",
+        "CWE-471"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N",
+        "score": 6.5,
+        "severity": "MEDIUM"
+      },
+      "status": "Modified",
+      "published": "2018-06-07",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2018-3737": {
+      "cwes": [
+        "CWE-185",
+        "CWE-770"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "score": 7.5,
+        "severity": "HIGH"
+      },
+      "status": "Modified",
+      "published": "2018-06-07",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2018-6055": {
+      "cwes": [
+        "CWE-20"
+      ],
+      "cvss": {
+        "version": "3.0",
+        "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+        "score": 8.8,
+        "severity": "HIGH"
+      },
+      "status": "Modified",
+      "published": "2018-09-25",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2018-6389": {
+      "cwes": [
+        "CWE-400"
+      ],
+      "cvss": {
+        "version": "3.0",
+        "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "score": 7.5,
+        "severity": "HIGH"
+      },
+      "status": "Modified",
+      "published": "2018-02-06",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2018-9989": {
+      "cwes": [
+        "CWE-125"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "score": 7.5,
+        "severity": "HIGH"
+      },
+      "status": "Modified",
+      "published": "2018-04-10",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2019-10744": {
+      "cwes": [
+        "CWE-1321"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:H",
+        "score": 9.1,
+        "severity": "CRITICAL"
+      },
+      "status": "Modified",
+      "published": "2019-07-26",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2019-10747": {
+      "cwes": [
+        "CWE-400"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "score": 9.8,
+        "severity": "CRITICAL"
+      },
+      "status": "Modified",
+      "published": "2019-08-23",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2019-10854": {
+      "cwes": [
+        "CWE-77"
+      ],
+      "cvss": {
+        "version": "3.0",
+        "vector": "CVSS:3.0/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+        "score": 8.8,
+        "severity": "HIGH"
+      },
+      "status": "Modified",
+      "published": "2019-05-23",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2019-15604": {
+      "cwes": [
+        "CWE-295"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "score": 7.5,
+        "severity": "HIGH"
+      },
+      "status": "Modified",
+      "published": "2020-02-07",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2019-15605": {
+      "cwes": [
+        "CWE-444"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "score": 9.8,
+        "severity": "CRITICAL"
+      },
+      "status": "Modified",
+      "published": "2020-02-07",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2019-7609": {
+      "cwes": [
+        "CWE-94"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+        "score": 10,
+        "severity": "CRITICAL"
+      },
+      "status": "Analyzed",
+      "published": "2019-03-25",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2020-7660": {
+      "cwes": [
+        "CWE-502"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "score": 8.1,
+        "severity": "HIGH"
+      },
+      "status": "Modified",
+      "published": "2020-06-01",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2020-7733": {
+      "cwes": [
+        "CWE-400"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "score": 7.5,
+        "severity": "HIGH"
+      },
+      "status": "Modified",
+      "published": "2020-09-16",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2021-23337": {
+      "cwes": [
+        "CWE-94"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H",
+        "score": 7.2,
+        "severity": "HIGH"
+      },
+      "status": "Modified",
+      "published": "2021-02-15",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2021-23358": {
+      "cwes": [
+        "CWE-94"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H",
+        "score": 7.2,
+        "severity": "HIGH"
+      },
+      "status": "Modified",
+      "published": "2021-03-29",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2021-3162": {
+      "cwes": [
+        "CWE-295"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+        "score": 7.8,
+        "severity": "HIGH"
+      },
+      "status": "Modified",
+      "published": "2021-01-15",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2021-44906": {
+      "cwes": [
+        "CWE-1321"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "score": 9.8,
+        "severity": "CRITICAL"
+      },
+      "status": "Modified",
+      "published": "2022-03-17",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2022-1388": {
+      "cwes": [
+        "CWE-306"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "score": 9.8,
+        "severity": "CRITICAL"
+      },
+      "status": "Analyzed",
+      "published": "2022-05-05",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2022-21664": {
+      "cwes": [
+        "CWE-89"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+        "score": 8.8,
+        "severity": "HIGH"
+      },
+      "status": "Modified",
+      "published": "2022-01-06",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2022-23529": {
+      "cwes": [],
+      "cvss": null,
+      "status": "Rejected",
+      "published": "2022-12-21",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2022-24999": {
+      "cwes": [
+        "CWE-1321"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "score": 7.5,
+        "severity": "HIGH"
+      },
+      "status": "Modified",
+      "published": "2022-11-26",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2023-26115": {
+      "cwes": [
+        "CWE-1333"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "score": 7.5,
+        "severity": "HIGH"
+      },
+      "status": "Modified",
+      "published": "2023-06-22",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2023-26136": {
+      "cwes": [
+        "CWE-1321"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "score": 9.8,
+        "severity": "CRITICAL"
+      },
+      "status": "Modified",
+      "published": "2023-07-01",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2023-37920": {
+      "cwes": [
+        "CWE-345"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "score": 9.8,
+        "severity": "CRITICAL"
+      },
+      "status": "Analyzed",
+      "published": "2023-07-25",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2023-44487": {
+      "cwes": [
+        "CWE-400"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "score": 7.5,
+        "severity": "HIGH"
+      },
+      "status": "Analyzed",
+      "published": "2023-10-10",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2023-46653": {
+      "cwes": [
+        "CWE-312"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+        "score": 6.5,
+        "severity": "MEDIUM"
+      },
+      "status": "Modified",
+      "published": "2023-10-25",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2024-21505": {
+      "cwes": [
+        "CWE-1321"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "score": 7.5,
+        "severity": "HIGH"
+      },
+      "status": "Deferred",
+      "published": "2024-03-25",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2024-21512": {
+      "cwes": [
+        "CWE-1321"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:L",
+        "score": 8.2,
+        "severity": "HIGH"
+      },
+      "status": "Deferred",
+      "published": "2024-05-29",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2024-21513": {
+      "cwes": [
+        "CWE-94"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:H",
+        "score": 8.5,
+        "severity": "HIGH"
+      },
+      "status": "Modified",
+      "published": "2024-07-15",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2024-23645": {
+      "cwes": [
+        "CWE-79"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
+        "score": 6.1,
+        "severity": "MEDIUM"
+      },
+      "status": "Modified",
+      "published": "2024-02-01",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2024-27316": {
+      "cwes": [
+        "CWE-770"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "score": 7.5,
+        "severity": "HIGH"
+      },
+      "status": "Modified",
+      "published": "2024-04-04",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2024-29007": {
+      "cwes": [
+        "CWE-918"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:L",
+        "score": 7.3,
+        "severity": "HIGH"
+      },
+      "status": "Analyzed",
+      "published": "2024-04-04",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2024-29415": {
+      "cwes": [
+        "CWE-918",
+        "CWE-941"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "score": 8.1,
+        "severity": "HIGH"
+      },
+      "status": "Deferred",
+      "published": "2024-05-27",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2024-43788": {
+      "cwes": [
+        "CWE-79"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
+        "score": 6.1,
+        "severity": "MEDIUM"
+      },
+      "status": "Modified",
+      "published": "2024-08-27",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2024-46451": {
+      "cwes": [
+        "CWE-120"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "score": 9.8,
+        "severity": "CRITICAL"
+      },
+      "status": "Modified",
+      "published": "2024-09-16",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2024-7340": {
+      "cwes": [
+        "CWE-20",
+        "CWE-22"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+        "score": 8.8,
+        "severity": "HIGH"
+      },
+      "status": "Deferred",
+      "published": "2024-07-31",
+      "fetched": "2026-11-29"
+    },
+    "CVE-2025-6514": {
+      "cwes": [
+        "CWE-78"
+      ],
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:H",
+        "score": 9.6,
+        "severity": "CRITICAL"
+      },
+      "status": "Deferred",
+      "published": "2025-07-09",
+      "fetched": "2026-11-29"
+    }
+  }
+}

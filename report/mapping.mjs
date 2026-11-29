@@ -1,0 +1,312 @@
+// One row per CWE: the rules of every published Interlace security plugin that catch it, the
+// OWASP Top 10 categories and CWE Top 25 MITRE files it under, and the real CVEs we claim a rule
+// catches, with NVD's CVSS. Everything is derived: rule meta from the installed plugins,
+// lists from report/data/cwe.json (MITRE), CVSS from the nvd block of report/data/cves.json.
+// findings() lists where our own claims disagree with those upstream sources.
+import fs from 'node:fs';
+import path from 'node:path';
+import { CWE, validateCwe } from './validate.mjs';
+
+const ROOT = path.join(import.meta.dirname, '..');
+const PLUGIN = /^eslint-plugin-(.+-security|secure-coding)$/;
+export const SELF_REPO = 'ofri-peretz/security-research';
+
+const readJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
+export const loadCves = () =>
+  readJson(path.join(ROOT, 'report', 'data', 'cves.json'));
+
+const repoOf = (pkg) => {
+  const url =
+    typeof pkg.repository === 'string' ? pkg.repository : pkg.repository?.url;
+  return /github\.com[/:]([^/]+\/[^/.]+)/.exec(url ?? '')?.[1] ?? SELF_REPO;
+};
+
+// Every rule of every installed Interlace security plugin (devDependencies in package.json).
+export async function loadRules() {
+  const names = Object.keys(
+    readJson(path.join(ROOT, 'package.json')).devDependencies,
+  )
+    .filter((n) => PLUGIN.test(n))
+    .sort();
+  const plugins = {};
+  const rules = [];
+  for (const name of names) {
+    // ponytail: plugins don't export ./package.json, so read it from node_modules directly.
+    const pkg = readJson(path.join(ROOT, 'node_modules', name, 'package.json'));
+    // eslint-disable-next-line node-security/no-dynamic-dependency-loading -- name is one of our own devDependencies, filtered by PLUGIN
+    const mod = await import(name);
+    const plugin = mod.default ?? mod;
+    // eslint-disable-next-line secure-coding/detect-object-injection -- name is a devDependency key
+    plugins[name] = pkg.version;
+    const prefix = name.replace(/^eslint-plugin-/, '');
+    for (const [rule, def] of Object.entries(plugin.rules ?? {})) {
+      const docs = def.meta?.docs ?? {};
+      rules.push({
+        id: `${prefix}/${rule}`,
+        plugin: name,
+        repo: repoOf(pkg),
+        cwe: docs.cwe ?? null,
+        cvss: docs.cvss ?? null,
+        url: docs.url ?? null,
+      });
+    }
+  }
+  return { plugins, rules: rules.sort((a, b) => a.id.localeCompare(b.id)) };
+}
+
+const num = (id) => {
+  const m = /^(?:CWE-)?(\d+)$/.exec(String(id ?? ''));
+  return m ? String(Number(m[1])) : null;
+};
+
+// The id and its MITRE parents (View 1000 ChildOf), nearest first.
+function lineage(id) {
+  const out = [];
+  for (let q = [id]; q.length;) {
+    const c = q.shift();
+    if (!c || out.includes(c)) continue;
+    out.push(c);
+
+    q.push(...(CWE.entries[c]?.parents ?? []));
+  }
+  return out;
+}
+
+const related = (a, b) => lineage(a).includes(b) || lineage(b).includes(a);
+
+// OWASP categories for a CWE: MITRE lists the class, so a child inherits its parent's category.
+function owaspOf(id) {
+  // The nearest listed ancestor only: pillars sit in half the categories and would say nothing.
+  for (const x of lineage(id)) {
+    const tags = [];
+    for (const v of Object.values(CWE.lists ?? {}))
+      for (const [cat, c] of Object.entries(v.categories ?? {}))
+        if (c.cwes.includes(x)) tags.push(cat);
+    // Newest edition first: A05:2025 before A03:2021.
+    if (tags.length)
+      return tags.sort(
+        (a, b) => b.slice(4).localeCompare(a.slice(4)) || a.localeCompare(b),
+      );
+  }
+  return [];
+}
+
+const top25 = () =>
+  Object.entries(CWE.lists ?? {}).find(([k]) => k.startsWith('CWE Top 25'));
+
+export function buildMapping({ plugins, rules }, cves) {
+  const rows = new Map();
+  const row = (id) => {
+    if (!rows.has(id))
+      rows.set(id, {
+        cwe: `CWE-${id}`,
+
+        name: CWE.entries[id]?.name ?? null,
+        owasp: owaspOf(id),
+        top25: false,
+        rules: [],
+        cves: [],
+      });
+    return rows.get(id);
+  };
+  for (const r of rules) {
+    const id = num(r.cwe);
+    if (id) row(id).rules.push({ id: r.id, cvss: r.cvss });
+  }
+  const [, top] = top25() ?? [];
+  for (const id of top?.cwes ?? []) row(id).top25 = true;
+  for (const c of cves.claims) {
+    const nvd = cves.nvd[c.cve];
+    const ruleCwe = num(rules.find((r) => r.id === c.rule)?.cwe);
+    const ids = (nvd?.cwes ?? []).map(num).filter(Boolean);
+    // File the CVE under the rule's CWE when NVD agrees (or is silent), else under NVD's CWEs.
+    const at =
+      ruleCwe && (!ids.length || ids.some((i) => related(i, ruleCwe)))
+        ? [ruleCwe]
+        : ids;
+    for (const id of at)
+      row(id).cves.push({
+        cve: c.cve,
+        rule: c.rule,
+        caught: c.caught,
+        cvss: nvd?.cvss ? `${nvd.cvss.score} (v${nvd.cvss.version})` : null,
+      });
+  }
+  return {
+    $comment:
+      'Generated by report/build-mapping.mjs from the installed plugins, report/data/cwe.json and report/data/cves.json. Do not edit.',
+    sources: {
+      cwe: `MITRE CWE ${CWE.version} (${CWE.date})`,
+      lists: Object.keys(CWE.lists ?? {}),
+      nvdFetched:
+        Object.values(cves.nvd)
+          .map((n) => n?.fetched)
+          .filter(Boolean)
+          .sort()
+          .at(-1) ?? null,
+      plugins,
+    },
+    rows: [...rows.values()].sort((a, b) => num(a.cwe) - num(b.cwe)),
+  };
+}
+
+const cell = (s) => String(s).replace(/\|/g, '\\|');
+
+export function renderMarkdown(m) {
+  const covered = m.rows.filter((r) => r.rules.length).length;
+  const topRows = m.rows.filter((r) => r.top25);
+  const lines = [
+    '# CWE, OWASP, CVE and CVSS mapping',
+    '',
+    '<!-- Generated by `npm run mapping`. Do not edit; CI fails when it drifts. -->',
+    '',
+    `Every rule of ${Object.keys(m.sources.plugins).length} published Interlace security plugins, by the CWE it reports.`,
+    `OWASP categories and the Top 25 come from ${m.sources.cwe}.`,
+    `CVSS is NVD's score for each CVE we claim a rule catches${m.sources.nvdFetched ? `, fetched ${m.sources.nvdFetched}` : ''}.`,
+    "A rule's own CVSS is its default severity, not a CVE score.",
+    '`npm run reconcile` re-fetches all of it weekly and files an issue wherever our claims disagree.',
+    '',
+    `- ${covered} CWEs have at least one rule.`,
+    `- ${topRows.filter((r) => r.rules.length).length} of ${topRows.length} CWE Top 25 entries have a rule.`,
+    `- ${m.rows.reduce((n, r) => n + r.cves.length, 0)} CVE claims.`,
+    '',
+    '| CWE | Name | OWASP | Top 25 | Rules (rule CVSS) | CVEs (NVD CVSS, caught) |',
+    '| --- | ---- | ----- | ------ | ----------------- | ----------------------- |',
+  ];
+  for (const r of m.rows)
+    lines.push(
+      `| ${r.cwe} | ${cell(r.name ?? 'not in catalog')} | ${r.owasp.join(', ') || '-'} | ${r.top25 ? 'yes' : '-'} | ${
+        r.rules
+          .map((x) => `\`${x.id}\`${x.cvss == null ? '' : ` (${x.cvss})`}`)
+          .join('<br>') || '**gap**'
+      } | ${r.cves.map((c) => `${c.cve} (${c.cvss ?? 'n/a'}, ${c.rule ? c.caught : 'gap'})`).join('<br>') || '-'} |`,
+    );
+  lines.push(
+    '',
+    '## Sources',
+    '',
+    ...Object.entries(m.sources.plugins).map(([n, v]) => `- \`${n}\` ${v}`),
+    '',
+  );
+  return lines.join('\n');
+}
+
+// Kinds of finding, each filed as one issue per repo with a checklist, so a run adds at most a
+// handful of issues and a fixed item drops off the next run's body.
+export const KINDS = {
+  'rule-cwe': 'Rule CWEs that MITRE says not to map to',
+  'cve-cwe': 'CVE claims whose CWE disagrees with NVD',
+  'cve-invalid': 'CVE claims NVD rejects or does not know',
+  'claim-rule': 'CVE claims naming a rule no plugin ships',
+  'cvss-calibration':
+    "Rule default CVSS far from NVD's score for the CVEs it catches",
+  'rule-gap':
+    'New-rule candidates: CWE Top 25 entries and claimed CVEs with no rule',
+};
+// ponytail: 3.0 points apart is a full severity band; tune when the issue turns out noisy.
+const CVSS_BAND = 3;
+// ponytail: Top 25 entries that cannot occur in JS/TS; a lint rule there is never a candidate.
+const MEMORY_SAFETY = new Set([
+  '119',
+  '120',
+  '121',
+  '122',
+  '125',
+  '416',
+  '476',
+  '787',
+]);
+
+export function findings({ rules }, cves) {
+  const out = [];
+  const add = (kind, repo, item) => out.push({ kind, repo, item });
+  for (const r of rules) {
+    const errors = [];
+    validateCwe(r.cwe, r.id, errors);
+    for (const e of errors) add('rule-cwe', r.repo, e);
+  }
+  const byId = new Map(rules.map((r) => [r.id, r]));
+  const scores = new Map();
+  for (const c of cves.claims) {
+    const rule = c.rule && byId.get(c.rule);
+    const repo = rule?.repo ?? SELF_REPO;
+    const nvd = cves.nvd[c.cve];
+    if (c.rule && !rule)
+      add(
+        'claim-rule',
+        SELF_REPO,
+        `${c.cve}: \`${c.rule}\` is not a rule of any published plugin`,
+      );
+    if (nvd === null)
+      add('cve-invalid', repo, `${c.cve}: NVD has no record of it`);
+    if (nvd?.status === 'Rejected')
+      add('cve-invalid', repo, `${c.cve}: NVD lists it as Rejected`);
+    if (!c.rule)
+      add(
+        'rule-gap',
+        rules[0]?.repo ?? SELF_REPO,
+        `${c.cve} (NVD: ${nvd?.cwes?.join(', ') || 'CWE unknown'}, CVSS ${nvd?.cvss?.score ?? 'n/a'}) has no rule${c.formerRule ? `; was claimed for \`${c.formerRule}\`, which does not exist` : ''}. Check the CVE before writing one: https://nvd.nist.gov/vuln/detail/${c.cve}`,
+      );
+    if (!nvd || !rule) continue;
+    const ids = nvd.cwes.map(num).filter(Boolean);
+    const ruleCwe = num(rule.cwe);
+    const agrees =
+      !ruleCwe || !ids.length || ids.some((i) => related(i, ruleCwe));
+    if (!agrees)
+      add(
+        'cve-cwe',
+        repo,
+        `${c.cve}: \`${c.rule}\` reports ${rule.cwe}, NVD says ${nvd.cwes.join(', ')}; neither is a MITRE parent of the other`,
+      );
+    // A misattributed CVE says nothing about the rule's severity, so only agreeing ones calibrate.
+    else if (nvd.cvss && rule.cvss != null && c.caught === true)
+      scores.set(rule.id, [
+        ...(scores.get(rule.id) ?? []),
+        [c.cve, nvd.cvss.score],
+      ]);
+  }
+  for (const [id, list] of scores) {
+    const rule = byId.get(id);
+    const mean = list.reduce((n, [, s]) => n + s, 0) / list.length;
+    if (Math.abs(mean - rule.cvss) >= CVSS_BAND)
+      add(
+        'cvss-calibration',
+        rule.repo,
+        `\`${id}\` defaults to ${rule.cvss}; NVD scores its CVEs ${list.map(([c, s]) => `${c} ${s}`).join(', ')}`,
+      );
+  }
+  const covered = new Set(rules.map((r) => num(r.cwe)));
+  const [list, top] = top25() ?? [];
+  for (const id of top?.cwes ?? [])
+    if (!covered.has(id) && !MEMORY_SAFETY.has(id))
+      add(
+        'rule-gap',
+        rules[0]?.repo ?? SELF_REPO,
+        `CWE-${id} ${CWE.entries[id]?.name ?? ''} (${list}) has no rule`,
+      );
+  return out;
+}
+
+// findings() -> one issue per (repo, kind): { repo, kind, title, body }.
+export function issues(found) {
+  const groups = new Map();
+  for (const f of found) {
+    const k = `${f.repo}\0${f.kind}`;
+    groups.set(k, [...(groups.get(k) ?? []), f.item]);
+  }
+  return [...groups].map(([k, items]) => {
+    const [repo, kind] = k.split('\0');
+    return {
+      repo,
+      kind,
+
+      title: `standards: ${KINDS[kind]}`,
+      body: [
+        `Found by the weekly standards reconciler in ${SELF_REPO} (\`npm run reconcile\`), which checks our published rules and CVE claims against MITRE CWE and NVD.`,
+        'The list is rewritten each run; an item fixed upstream drops off, and the issue closes when the list is empty.',
+        '',
+        ...[...new Set(items)].sort().map((i) => `- [ ] ${i}`),
+      ].join('\n'),
+    };
+  });
+}

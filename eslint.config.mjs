@@ -4,6 +4,7 @@
 import nodeSecurity from 'eslint-plugin-node-security';
 import secureCoding from 'eslint-plugin-secure-coding';
 import mcpSdkSecurity from 'eslint-plugin-mcp-sdk-security';
+import grpcSecurity from 'eslint-plugin-grpc-security';
 
 const flat = (c) => (Array.isArray(c) ? c : [c]);
 
@@ -23,4 +24,5 @@ export default [
   ...flat(nodeSecurity.configs.strict),
   ...flat(secureCoding.configs.strict),
   ...flat(mcpSdkSecurity.configs.strict),
+  ...flat(grpcSecurity.configs.strict),
 ];

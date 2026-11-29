@@ -1,0 +1,80 @@
+{
+  "$comment": "Reviewed mapping from coverage items (report/templates/saas-engagement.json D-01..D-14) and findings to the controls they give evidence for. Evidence for the client's auditor, never a conclusion of compliance. Only control IDs known to exist in the cited editions.",
+  "standards": {
+    "SOC2": {
+      "name": "AICPA Trust Services Criteria (2017, revised points of focus 2022)",
+      "short": "SOC 2"
+    },
+    "ISO27001": { "name": "ISO/IEC 27001:2022 Annex A", "short": "ISO 27001" },
+    "PCI-DSS": { "name": "PCI DSS v4.0.1", "short": "PCI DSS" },
+    "HIPAA": { "name": "HIPAA Security Rule, 45 CFR 164", "short": "HIPAA" }
+  },
+  "controls": {
+    "SOC2": {
+      "CC4.1": "Ongoing and separate evaluations of controls",
+      "CC6.1": "Logical access security measures",
+      "CC6.3": "Role-based access and least privilege",
+      "CC6.6": "Protection against threats from outside the system boundary",
+      "CC6.7": "Restricting and protecting information in transmission and movement",
+      "CC7.1": "Detection and monitoring of vulnerabilities",
+      "CC7.2": "Monitoring of system components for anomalies",
+      "CC7.3": "Evaluation of security events",
+      "CC8.1": "Change management",
+      "CC9.2": "Vendor and business partner risk"
+    },
+    "ISO27001": {
+      "5.15": "Access control",
+      "5.19": "Information security in supplier relationships",
+      "5.23": "Information security for use of cloud services",
+      "8.3": "Information access restriction",
+      "8.5": "Secure authentication",
+      "8.8": "Management of technical vulnerabilities",
+      "8.9": "Configuration management",
+      "8.15": "Logging",
+      "8.16": "Monitoring activities",
+      "8.24": "Use of cryptography",
+      "8.25": "Secure development life cycle",
+      "8.26": "Application security requirements",
+      "8.28": "Secure coding",
+      "8.29": "Security testing in development and acceptance",
+      "8.32": "Change management"
+    },
+    "PCI-DSS": {
+      "11.4.1": "Penetration testing methodology is defined and followed",
+      "11.4.3": "External penetration testing is performed",
+      "11.4.4": "Exploitable vulnerabilities are corrected and retested"
+    },
+    "HIPAA": {
+      "164.308(a)(1)(ii)(B)": "Risk management",
+      "164.308(a)(8)": "Evaluation"
+    }
+  },
+  "everyItem": {
+    "SOC2": ["CC4.1", "CC7.1"],
+    "ISO27001": ["8.29"],
+    "PCI-DSS": ["11.4.1"],
+    "HIPAA": ["164.308(a)(8)"]
+  },
+  "everyFinding": {
+    "SOC2": ["CC7.1"],
+    "ISO27001": ["8.8"],
+    "PCI-DSS": ["11.4.4"],
+    "HIPAA": ["164.308(a)(1)(ii)(B)"]
+  },
+  "items": {
+    "D-01": { "SOC2": ["CC6.6"], "ISO27001": ["8.9"], "PCI-DSS": ["11.4.3"] },
+    "D-02": { "SOC2": ["CC6.1"], "ISO27001": ["8.5"] },
+    "D-03": { "SOC2": ["CC6.1"], "ISO27001": ["8.5"] },
+    "D-04": { "SOC2": ["CC6.1", "CC6.3"], "ISO27001": ["5.15", "8.3"] },
+    "D-05": { "SOC2": ["CC6.1", "CC6.6"], "ISO27001": ["8.26"] },
+    "D-06": { "SOC2": ["CC6.6"], "ISO27001": ["8.26", "8.28"] },
+    "D-07": { "ISO27001": ["8.26"] },
+    "D-08": { "SOC2": ["CC6.1"], "ISO27001": ["8.24"] },
+    "D-09": { "SOC2": ["CC6.1", "CC6.6"], "ISO27001": ["5.23", "8.9"] },
+    "D-10": { "SOC2": ["CC8.1"], "ISO27001": ["8.25", "8.32"] },
+    "D-11": { "SOC2": ["CC7.2", "CC7.3"], "ISO27001": ["8.15", "8.16"] },
+    "D-12": { "SOC2": ["CC6.1", "CC6.7"], "ISO27001": ["8.24"] },
+    "D-13": { "SOC2": ["CC9.2"], "ISO27001": ["5.19", "8.26"] },
+    "D-14": { "SOC2": ["CC6.1"], "ISO27001": ["8.26"] }
+  }
+}

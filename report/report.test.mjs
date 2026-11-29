@@ -5,10 +5,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { score, parseVector } from './cvss.mjs';
 import { validate, validateCoverage, CWE } from './validate.mjs';
-import { render, statusLabel } from './render.mjs';
-import { plainMessage } from './sarif.mjs';
+import { render, statusLabel, enrich, attestationLetter } from './render.mjs';
+import { controlMatrix } from './controls.mjs';
+import { plainMessage, resultsOf } from './sarif.mjs';
 
 const here = import.meta.dirname;
+const esc = (t) =>
+  String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const dog = (f) => fs.readFileSync(path.join(here, 'dogfood', f), 'utf8');
 const base = () => ({
   engagement: JSON.parse(dog('engagement.json')),
@@ -306,4 +309,95 @@ test('the report escapes everything it is given', () => {
   const input = base();
   F(input, 'F-01').title = '<script>alert(1)</script>';
   assert.ok(!render(input).includes('<script>alert(1)</script>'));
+});
+
+// A fixture on the SaaS template's D-ids: D-01 passed, D-04 failed with F-01, D-06 n/a.
+const matrixInput = () => {
+  const { engagement, findings } = base();
+  engagement.coverage = [
+    { id: 'D-01', ref: 'WSTG-INFO', test: 'External surface', result: 'pass' },
+    {
+      id: 'D-04',
+      ref: 'API1',
+      test: 'Tenant isolation',
+      result: 'fail',
+      findings: ['F-01'],
+    },
+    {
+      id: 'D-06',
+      ref: 'WSTG-INPV',
+      test: 'Input handling',
+      result: 'n/a',
+      reason: 'no inputs',
+    },
+  ];
+  return { engagement, findings: enrich(findings.findings) };
+};
+const rowOf = (m, standard, control) =>
+  m.rows.find((r) => r.standard === standard && r.control === control);
+
+test('the control matrix maps coverage and findings to SOC 2, ISO 27001, PCI DSS and HIPAA', () => {
+  const m = controlMatrix(matrixInput());
+  assert.deepEqual([...new Set(m.rows.map((r) => r.standard))].sort(), [
+    'HIPAA',
+    'ISO27001',
+    'PCI-DSS',
+    'SOC2',
+  ]);
+  assert.deepEqual(
+    rowOf(m, 'SOC2', 'CC6.3').coverage.map((c) => c.id),
+    ['D-04'],
+  );
+  assert.deepEqual(
+    rowOf(m, 'SOC2', 'CC4.1').coverage.map((c) => c.id),
+    ['D-01', 'D-04'],
+  );
+  assert.ok(rowOf(m, 'PCI-DSS', '11.4.1'));
+  assert.ok(rowOf(m, 'ISO27001', '8.29'));
+  assert.ok(rowOf(m, 'HIPAA', '164.308(a)(8)'));
+  const f = rowOf(m, 'SOC2', 'CC7.1').findings.find((x) => x.id === 'F-01');
+  assert.ok(f.severity && f.status);
+  assert.equal(rowOf(m, 'PCI-DSS', '11.4.4').findings.length, 10);
+  assert.ok(m.rows.every((r) => !r.coverage.some((c) => c.id === 'D-06')));
+  assert.ok(m.rows.every((r) => r.title));
+});
+
+test('the report renders the control matrix section', () => {
+  const html = render(base());
+  assert.match(html, /<h2>Control matrix<\/h2>/);
+  assert.match(html, /11\.4\.4/);
+  assert.match(html, /@media print/);
+});
+
+test('the attestation letter holds no finding detail and says it is not a SOC 2 report', () => {
+  const input = base();
+  const findings = enrich(input.findings.findings);
+  const letter = attestationLetter({
+    engagement: input.engagement,
+    findings,
+    date: '2026-12-01',
+  });
+  const where = resultsOf(input.sarif).map(
+    (r) => r.result.locations[0].physicalLocation.artifactLocation.uri,
+  );
+  for (const f of findings)
+    for (const secret of [
+      f.title,
+      f.cwe,
+      CWE.entries[f.cwe.slice(4)]?.name,
+      f.exploitScenario,
+      f.description,
+      f.id,
+    ])
+      assert.ok(
+        !letter.includes(esc(secret)) && !letter.includes(secret),
+        `letter leaks ${secret}`,
+      );
+  for (const w of where) assert.ok(!letter.includes(w), `letter leaks ${w}`);
+  assert.match(letter, /not a SOC 2 report/);
+  assert.match(letter, /Not independent/);
+  assert.match(letter, /@media print/);
+  assert.match(letter, /Critical/);
+  assert.match(letter, /2026-11-26/);
+  assert.match(letter, /30c386a/);
 });

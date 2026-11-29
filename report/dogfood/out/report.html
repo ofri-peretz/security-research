@@ -37,6 +37,7 @@
   @media print {
     body { font-size: 10.5pt; } main { max-width: none; padding: 0; }
     h2, h3, h4 { break-after: avoid-page; } table, .counts { break-inside: avoid-page; }
+    tr { break-inside: avoid; } thead { display: table-header-group; }
     .counts li { min-width: 5.5rem; padding: .35rem .6rem; } .counts b { font-size: 1.2rem; }
     a { color: inherit; text-decoration: none; }
     @page { size: A4; margin: 18mm 16mm; }
@@ -404,6 +405,16 @@
   <tr><td>CC6.1</td><td><a href="#F-04">F-04</a>, <a href="#F-09">F-09</a>, <a href="#F-05">F-05</a>, <a href="#F-08">F-08</a>, <a href="#F-07">F-07</a>, <a href="#F-02">F-02</a></td><td>0</td><td>6</td></tr><tr><td>CC7.1</td><td><a href="#F-01">F-01</a>, <a href="#F-04">F-04</a>, <a href="#F-06">F-06</a>, <a href="#F-09">F-09</a>, <a href="#F-05">F-05</a>, <a href="#F-08">F-08</a>, <a href="#F-07">F-07</a>, <a href="#F-03">F-03</a>, <a href="#F-02">F-02</a>, <a href="#F-10">F-10</a></td><td>1</td><td>9</td></tr>
   </tbody>
 </table>
+
+<h2>Control matrix</h2>
+<p>For the auditor: the controls each tested domain and each finding gives evidence for. This is the tester's mapping, not a conclusion that any control is met. Domains that were not applicable or out of scope are not listed as evidence.</p>
+<table>
+  <thead><tr><th>Standard</th><th>Control</th><th>Tested domains</th><th>Findings</th></tr></thead>
+  <tbody>
+  <tr><td class="nowrap">SOC 2</td><td><strong>CC4.1</strong> Ongoing and separate evaluations of controls</td><td>C-01 (fail), C-02 (fail), C-03 (fail), C-04 (fail), C-05 (fail), C-06 (fail), C-07 (fail), C-08 (fail), C-09 (fail), C-10 (fail), C-11 (pass), C-12 (pass)</td><td>–</td></tr><tr><td class="nowrap">SOC 2</td><td><strong>CC6.1</strong> Logical access security measures</td><td>–</td><td><a href="#F-04">F-04</a>, <a href="#F-09">F-09</a>, <a href="#F-05">F-05</a>, <a href="#F-08">F-08</a>, <a href="#F-07">F-07</a>, <a href="#F-02">F-02</a></td></tr><tr><td class="nowrap">SOC 2</td><td><strong>CC7.1</strong> Detection and monitoring of vulnerabilities</td><td>C-01 (fail), C-02 (fail), C-03 (fail), C-04 (fail), C-05 (fail), C-06 (fail), C-07 (fail), C-08 (fail), C-09 (fail), C-10 (fail), C-11 (pass), C-12 (pass)</td><td><a href="#F-01">F-01</a>, <a href="#F-04">F-04</a>, <a href="#F-06">F-06</a>, <a href="#F-09">F-09</a>, <a href="#F-05">F-05</a>, <a href="#F-08">F-08</a>, <a href="#F-07">F-07</a>, <a href="#F-03">F-03</a>, <a href="#F-02">F-02</a>, <a href="#F-10">F-10</a></td></tr><tr><td class="nowrap">ISO 27001</td><td><strong>8.8</strong> Management of technical vulnerabilities</td><td>–</td><td><a href="#F-01">F-01</a>, <a href="#F-04">F-04</a>, <a href="#F-06">F-06</a>, <a href="#F-09">F-09</a>, <a href="#F-05">F-05</a>, <a href="#F-08">F-08</a>, <a href="#F-07">F-07</a>, <a href="#F-03">F-03</a>, <a href="#F-02">F-02</a>, <a href="#F-10">F-10</a></td></tr><tr><td class="nowrap">ISO 27001</td><td><strong>8.29</strong> Security testing in development and acceptance</td><td>C-01 (fail), C-02 (fail), C-03 (fail), C-04 (fail), C-05 (fail), C-06 (fail), C-07 (fail), C-08 (fail), C-09 (fail), C-10 (fail), C-11 (pass), C-12 (pass)</td><td>–</td></tr><tr><td class="nowrap">PCI DSS</td><td><strong>11.4.1</strong> Penetration testing methodology is defined and followed</td><td>C-01 (fail), C-02 (fail), C-03 (fail), C-04 (fail), C-05 (fail), C-06 (fail), C-07 (fail), C-08 (fail), C-09 (fail), C-10 (fail), C-11 (pass), C-12 (pass)</td><td>–</td></tr><tr><td class="nowrap">PCI DSS</td><td><strong>11.4.4</strong> Exploitable vulnerabilities are corrected and retested</td><td>–</td><td><a href="#F-01">F-01</a>, <a href="#F-04">F-04</a>, <a href="#F-06">F-06</a>, <a href="#F-09">F-09</a>, <a href="#F-05">F-05</a>, <a href="#F-08">F-08</a>, <a href="#F-07">F-07</a>, <a href="#F-03">F-03</a>, <a href="#F-02">F-02</a>, <a href="#F-10">F-10</a></td></tr><tr><td class="nowrap">HIPAA</td><td><strong>164.308(a)(1)(ii)(B)</strong> Risk management</td><td>–</td><td><a href="#F-01">F-01</a>, <a href="#F-04">F-04</a>, <a href="#F-06">F-06</a>, <a href="#F-09">F-09</a>, <a href="#F-05">F-05</a>, <a href="#F-08">F-08</a>, <a href="#F-07">F-07</a>, <a href="#F-03">F-03</a>, <a href="#F-02">F-02</a>, <a href="#F-10">F-10</a></td></tr><tr><td class="nowrap">HIPAA</td><td><strong>164.308(a)(8)</strong> Evaluation</td><td>C-01 (fail), C-02 (fail), C-03 (fail), C-04 (fail), C-05 (fail), C-06 (fail), C-07 (fail), C-08 (fail), C-09 (fail), C-10 (fail), C-11 (pass), C-12 (pass)</td><td>–</td></tr>
+  </tbody>
+</table>
+<ul><li>AICPA Trust Services Criteria (2017, revised points of focus 2022)</li><li>ISO/IEC 27001:2022 Annex A</li><li>PCI DSS v4.0.1</li><li>HIPAA Security Rule, 45 CFR 164</li></ul>
 
 <h2>Appendix</h2>
 <h3>Severity and difficulty ratings</h3>

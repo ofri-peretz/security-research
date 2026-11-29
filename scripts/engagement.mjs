@@ -7,16 +7,26 @@
 //   npm run engagement -- build <slug> [--previous <earlier report.json>]
 //   npm run engagement -- retest <slug> <F-id> --commit <sha> --result pass|fail --by "<name>" --evidence "<what you saw>"
 //   npm run engagement -- letter <slug>
+//   npm run engagement -- attest <slug> [--date YYYY-MM-DD]
+//   npm run engagement -- sign <slug> --key <private key> [--identity <principal>]
 //
 // Workspace: engagement.json, findings.json, manual.json (manual test results, M-01…),
 // tool/*.sarif (scanner output), evidence/, scoping.md and authorization.md (send to the client),
-// out/ (report.html, report.json, retest-letter.html).
+// out/ (report.html, report.json, controls.json, retest-letter.html,
+// attestation-letter.html, and the .sig files from sign).
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { validate } from '../report/validate.mjs';
-import { render, enrich, retestLetter } from '../report/render.mjs';
+import { spawnSync } from 'node:child_process';
+import {
+  render,
+  enrich,
+  retestLetter,
+  attestationLetter,
+} from '../report/render.mjs';
+import { controlMatrix } from '../report/controls.mjs';
 import * as E from './lib/engagement.mjs';
 
 const { values: o, positionals } = parseArgs({
@@ -29,6 +39,8 @@ const { values: o, positionals } = parseArgs({
     by: { type: 'string' },
     evidence: { type: 'string' },
     date: { type: 'string' },
+    key: { type: 'string' },
+    identity: { type: 'string' },
   },
 });
 const [cmd, slug, ...rest] = positionals;
@@ -126,6 +138,14 @@ const commands = {
         2,
       ) + '\n',
     );
+    write(
+      path.join('out', 'controls.json'),
+      JSON.stringify(
+        controlMatrix({ engagement, findings: cur.findings }),
+        null,
+        2,
+      ) + '\n',
+    );
     console.log(
       `${slug}: ${findings.findings.length} findings → ${path.join(dir, 'out', 'report.html')}`,
     );
@@ -171,6 +191,55 @@ const commands = {
       retestLetter({ engagement, findings, date: o.date ?? today }),
     );
     console.log(`${slug}: ${path.join(dir, 'out', 'retest-letter.html')}`);
+  },
+
+  attest() {
+    if (!fs.existsSync(path.join(dir, 'out', 'report.json')))
+      fail(`${slug}: build the report first: engagement build ${slug}`);
+    const report = json(path.join('out', 'report.json'));
+    write(
+      path.join('out', 'attestation-letter.html'),
+      attestationLetter({
+        engagement: report.engagement,
+        findings: report.findings,
+        date: o.date ?? today,
+      }),
+    );
+    console.log(`${slug}: ${path.join(dir, 'out', 'attestation-letter.html')}`);
+  },
+
+  sign() {
+    const key = o.key ?? fail('--key <path to the private key> is required');
+    const principal = o.identity ?? 'tester';
+    const files = ['report.json', 'report.html', 'attestation-letter.html'].map(
+      (f) => path.join(dir, 'out', f),
+    );
+    const missing = files.filter((f) => !fs.existsSync(f));
+    if (missing.length)
+      fail(
+        `${slug}: nothing to sign yet, missing: ${missing.map((f) => path.basename(f)).join(', ')} (run build, then attest)`,
+      );
+    for (const f of files) {
+      fs.rmSync(`${f}.sig`, { force: true });
+      const r = spawnSync(
+        'ssh-keygen',
+        ['-Y', 'sign', '-f', key, '-n', 'security-report', f],
+        { stdio: 'inherit' },
+      );
+      if (r.error || r.status !== 0)
+        fail(`${slug}: ssh-keygen could not sign ${path.basename(f)}`);
+    }
+    const pub = fs.existsSync(`${key}.pub`)
+      ? fs.readFileSync(`${key}.pub`, 'utf8').trim()
+      : '<public key>';
+    console.log(
+      `${slug}: signed ${files.map((f) => path.basename(f)).join(', ')} (.sig files beside them)`,
+    );
+    console.log(`
+To verify (the reader needs your public key, shared out of band):
+  echo "${principal} ${pub}" > allowed_signers
+  ssh-keygen -Y verify -f allowed_signers -I ${principal} -n security-report -s report.html.sig < report.html
+Repeat for report.json and attestation-letter.html. Any edit to a file makes its check fail.`);
   },
 };
 

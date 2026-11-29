@@ -3,6 +3,7 @@
 import { score } from './cvss.mjs';
 import { CWE, ASVS } from './validate.mjs';
 import { resultsOf } from './sarif.mjs';
+import { controlMatrix, STANDARDS } from './controls.mjs';
 
 const esc = (s) =>
   String(s ?? '').replace(
@@ -97,6 +98,7 @@ export function render({
   );
   const triage = Object.entries(input.triage ?? {});
   const cov = e.coverage ?? [];
+  const matrix = controlMatrix({ engagement: e, findings });
   const covCount = (r) => cov.filter((c) => c.result === r).length;
 
   const evidence = (f) =>
@@ -201,6 +203,7 @@ export function render({
   @media print {
     body { font-size: 10.5pt; } main { max-width: none; padding: 0; }
     h2, h3, h4 { break-after: avoid-page; } table, .counts { break-inside: avoid-page; }
+    tr { break-inside: avoid; } thead { display: table-header-group; }
     .counts li { min-width: 5.5rem; padding: .35rem .6rem; } .counts b { font-size: 1.2rem; }
     a { color: inherit; text-decoration: none; }
     @page { size: A4; margin: 18mm 16mm; }
@@ -331,6 +334,23 @@ ${findings.map(detail).join('')}
   </tbody>
 </table>
 
+<h2>Control matrix</h2>
+<p>For the auditor: the controls each tested domain and each finding gives evidence for. This is the tester's mapping, not a conclusion that any control is met. Domains that were not applicable or out of scope are not listed as evidence.</p>
+<table>
+  <thead><tr><th>Standard</th><th>Control</th><th>Tested domains</th><th>Findings</th></tr></thead>
+  <tbody>
+  ${matrix.rows
+    .map(
+      (r) =>
+        `<tr><td class="nowrap">${esc(STANDARDS[r.standard].short)}</td><td><strong>${esc(r.control)}</strong> ${esc(r.title)}</td><td>${r.coverage.map((c) => `${esc(c.id)} (${esc(c.result)})`).join(', ') || '–'}</td><td>${r.findings.map((f) => `<a href="#${esc(f.id)}">${esc(f.id)}</a>`).join(', ') || '–'}</td></tr>`,
+    )
+    .join('')}
+  </tbody>
+</table>
+<ul>${Object.values(STANDARDS)
+    .map((s) => `<li>${esc(s.name)}</li>`)
+    .join('')}</ul>
+
 <h2>Appendix</h2>
 <h3>Severity and difficulty ratings</h3>
 <table>
@@ -409,6 +429,62 @@ against the fixes you deployed. The results are below.</p>
 </table>
 <p>A finding is resolved when the original exploit no longer works and the feature still behaves as intended.
 Findings not listed were not retested. This letter is not a SOC 2 report. Only a licensed CPA firm can issue one.</p>
+<p>${esc(e.tester.name)}</p>
+</body></html>
+`;
+}
+
+/**
+ * An assessment summary: one page a client sends to prospects. It carries counts only. No finding
+ * title, location, weakness, or exploit text may appear here; a test enforces it.
+ */
+export function assessmentSummary({ engagement: e, findings: list, date }) {
+  const findings = list.map((f) => ({ ...f, label: statusLabel(f) }));
+  const labels = [...new Set(findings.map((f) => f.label))];
+  const cov = e.coverage ?? [];
+  const tested = cov.filter((c) => c.result === 'pass' || c.result === 'fail');
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assessment summary: ${esc(e.client)}</title>
+<style>
+  body { font: 15px/1.55 system-ui, sans-serif; color: #1a1d21; max-width: 46rem; margin: 2.5rem auto; padding: 0 1.25rem; }
+  h1 { color: #1f4e79; font-size: 1.6rem; margin-bottom: .25rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; margin: .5rem 0 1rem; }
+  th, td { text-align: left; vertical-align: top; padding: .4rem .55rem; border-bottom: 1px solid #d9dde3; }
+  thead th { background: #f3f5f7; } .num { text-align: center; }
+  code { font: .85em ui-monospace, Menlo, monospace; background: #f3f5f7; padding: .05em .3em; }
+  .notice { border-left: 4px solid #1f4e79; background: #eef3f8; padding: .6rem 1rem; }
+  @media print {
+    body { font-size: 10.5pt; margin: 0; max-width: none; padding: 0; }
+    table, tr, .notice { break-inside: avoid; }
+    @page { size: A4; margin: 18mm 16mm; }
+  }
+</style></head><body>
+<h1>Security assessment summary</h1>
+<p>${esc(date)}</p>
+<table>
+  <tbody>
+    <tr><th>Client</th><td>${esc(e.client)}</td></tr>
+    <tr><th>Assessed</th><td>${esc(e.target.name)} at <code>${esc(e.target.version)}</code></td></tr>
+    <tr><th>Test window</th><td>${esc(e.period.start)} to ${esc(e.period.end)}</td></tr>
+    <tr><th>Methodology</th><td>${esc(e.methodology)}</td></tr>
+    <tr><th>Tested by</th><td>${esc(e.tester.name)}</td></tr>
+    <tr><th>Independence</th><td>${esc(e.tester.independence)}</td></tr>
+    <tr><th>Test areas examined</th><td>${tested.length} of ${cov.length}</td></tr>
+  </tbody>
+</table>
+<h2>Results</h2>
+<table>
+  <thead><tr><th>Severity</th><th class="num">Findings</th></tr></thead>
+  <tbody>${SEV.map((s) => `<tr><td>${s}</td><td class="num">${findings.filter((f) => f.severity === s).length}</td></tr>`).join('')}</tbody>
+</table>
+<table>
+  <thead><tr><th>Status</th><th class="num">Findings</th></tr></thead>
+  <tbody>${labels.map((l) => `<tr><td>${esc(l)}</td><td class="num">${findings.filter((f) => f.label === l).length}</td></tr>`).join('') || '<tr><td>No findings</td><td class="num">0</td></tr>'}</tbody>
+</table>
+<p class="notice"><strong>This is not a SOC 2 report.</strong> Only a licensed CPA firm can issue one. This summary describes
+a point-in-time security assessment and is evidence an auditor or prospect may consider. Finding details are confidential
+and are shared only with ${esc(e.client)}.</p>
 <p>${esc(e.tester.name)}</p>
 </body></html>
 `;

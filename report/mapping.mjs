@@ -150,7 +150,10 @@ export function buildMapping({ plugins, rules }, cves) {
   };
 }
 
-const cell = (s) => String(s).replace(/\|/g, '\\|');
+// Escape backslashes first so a trailing `\` cannot swallow the `\|` that follows it.
+const cell = (s) => String(s).replace(/[\\|]/g, '\\$&');
+
+export { cell };
 
 export function renderMarkdown(m) {
   const covered = m.rows.filter((r) => r.rules.length).length;

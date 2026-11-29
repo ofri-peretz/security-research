@@ -7,9 +7,14 @@ import path from 'node:path';
 
 const GUARD = path.join(import.meta.dirname, 'open-finding-guard.mjs');
 
-function repo() {
+// Under a git hook (pre-push runs ci:local), GIT_DIR and friends point at the real repo, and
+// would send these tests' git commands there instead of the temp repo.
+const withoutGit = (e) =>
+  Object.fromEntries(Object.entries(e).filter(([k]) => !k.startsWith('GIT_')));
+
+function repo(env = withoutGit(process.env)) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'guard-'));
-  const git = (...a) => execFileSync('git', a, { cwd: dir });
+  const git = (...a) => execFileSync('git', a, { cwd: dir, env });
   git('init', '-q');
   git('config', 'user.email', 't@example.com');
   git('config', 'user.name', 't');
@@ -18,6 +23,7 @@ function repo() {
     spawnSync(process.execPath, [GUARD, ...args], {
       cwd: dir,
       encoding: 'utf8',
+      env,
     });
   const stage = (name, body) => {
     fs.writeFileSync(path.join(dir, name), body);
@@ -108,4 +114,30 @@ test('removing a mention is allowed', () => {
   } finally {
     r.cleanup();
   }
+});
+
+test('run from a git hook, the tests never touch the repo the hook runs in', () => {
+  const sentinel = fs.mkdtempSync(path.join(os.tmpdir(), 'guard-hook-'));
+  execFileSync('git', ['init', '-q'], {
+    cwd: sentinel,
+    env: withoutGit(process.env),
+  });
+  const gitDir = path.join(sentinel, '.git');
+  const before = fs.readFileSync(path.join(gitDir, 'config'), 'utf8');
+  const saved = process.env.GIT_DIR;
+  process.env.GIT_DIR = gitDir;
+  try {
+    const r = repo();
+    r.stage('a.txt', 'hello');
+  } finally {
+    if (saved === undefined) delete process.env.GIT_DIR;
+    else process.env.GIT_DIR = saved;
+  }
+  assert.equal(fs.readFileSync(path.join(gitDir, 'config'), 'utf8'), before);
+  assert.equal(
+    fs.existsSync(path.join(gitDir, 'index')),
+    false,
+    'nothing staged in the hook repo',
+  );
+  fs.rmSync(sentinel, { recursive: true, force: true });
 });

@@ -18,6 +18,7 @@ Findings are reported privately to maintainers and published here only after a f
 disclosure window closes. Nothing in this repository targets a live system. See
 [`AUTHORIZATION.md`](AUTHORIZATION.md) for the research authorization and the boundaries this
 work binds itself to.
+Disclosed findings and the fixes we landed upstream are listed in [`CREDITS.md`](CREDITS.md).
 
 ## License
 

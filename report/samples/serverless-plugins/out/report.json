@@ -1,0 +1,226 @@
+{
+  "engagement": {
+    "title": "Security assessment: serverless framework plugins (sample, redacted)",
+    "client": "ofriperetz.dev serverless (internal, owner-authorized)",
+    "reportVersion": "1.0",
+    "target": {
+      "name": "serverless plugin packages",
+      "version": "04d85a1"
+    },
+    "boundary": "Source of three packages at commit 04d85a1: serverless-api-gateway-caching, serverless-iam-roles-per-function and serverless-devkit (1.0.1 each).",
+    "type": "Point in time",
+    "period": {
+      "start": "2026-11-30",
+      "end": "2026-11-30"
+    },
+    "tester": {
+      "name": "security-research maintainers",
+      "independence": "Not independent: the owner's team wrote the code. This sample shows the report format on a real assessment of our own app; a client engagement would use a tester independent of the code's authors."
+    },
+    "methodology": "Static manual review of the TypeScript sources against the areas in the coverage table: generated IAM policies, role mapping, cache keys and invalidation, configuration input handling, secrets and dependencies. Our ESLint security preset lints JavaScript only, so it was not run on these TypeScript sources.",
+    "limitations": "Static review only. No plugin was deployed and no AWS account was touched, so findings describe what the generated CloudFormation would do, not observed behavior.",
+    "outOfScope": "The other packages and apps in the repository, the Serverless Framework itself, AWS services, and deployed stacks.",
+    "summary": "Two open findings, one medium and one low, and no vulnerability exploitable in the plugins as shipped without a service misconfiguring them. The caching plugin lets a service cache an authorized endpoint without a caller-specific cache key and does not warn (F-01). The IAM roles plugin places configuration strings inside Fn::Sub templates without escaping (F-02), which matters only to someone who can already edit the deployment configuration. Exact source locations of open findings are redacted in this public sample.",
+    "standards": [
+      {
+        "name": "CVSS",
+        "edition": "v4.0",
+        "url": "https://www.first.org/cvss/v4-0/",
+        "use": "Severity, scored with FIRST's reference implementation"
+      },
+      {
+        "name": "OWASP Top 10",
+        "edition": "2025",
+        "url": "https://top10.owasp.org/2025",
+        "use": "Risk category"
+      },
+      {
+        "name": "SOC 2 Trust Services Criteria",
+        "edition": "2017, revised points of focus 2022",
+        "url": "https://www.aicpa-cima.com/resources/article/2017-trust-services-criteria-with-revised-points-of-focus-2022",
+        "use": "Criteria this evidence supports (tester's mapping)"
+      }
+    ],
+    "tools": [
+      {
+        "name": "manual source review",
+        "version": "04d85a1"
+      }
+    ],
+    "issueDate": "2026-11-30",
+    "confidentiality": "Public sample: open finding locations are redacted. The unredacted report stays with the code owners.",
+    "rulesOfEngagement": "Authorized by the code owner for a static review of a read-only export of the repository. No deployment, account or network was tested.",
+    "levelOfEffort": "One tester, half a working day.",
+    "strategicRecommendations": [
+      "Make unsafe configuration fail the deploy rather than pass silently (F-01).",
+      "Never let configuration text be parsed as a template or expression (F-02)."
+    ],
+    "positiveObservations": [
+      "Generated IAM statements are scoped to the resources each function names, with no wildcard actions by default.",
+      "Cache invalidation requires authorization by default.",
+      "No package has an install script, and no secret is read or written by the plugins."
+    ],
+    "timeline": [
+      {
+        "date": "2026-11-30",
+        "event": "Read-only export of the target commit"
+      },
+      {
+        "date": "2026-11-30",
+        "event": "Static manual review of the three packages"
+      },
+      {
+        "date": "2026-11-30",
+        "event": "Report version 1.0 issued"
+      }
+    ],
+    "revisions": [
+      {
+        "version": "1.0",
+        "date": "2026-11-30",
+        "change": "First issue"
+      }
+    ],
+    "coverage": [
+      {
+        "id": "C-01",
+        "ref": "CWE-269",
+        "test": "Generated IAM policies grant only the actions and resources each function names",
+        "result": "pass"
+      },
+      {
+        "id": "C-02",
+        "ref": "CWE-1336",
+        "test": "Configuration values placed into CloudFormation intrinsic functions",
+        "result": "fail",
+        "findings": [
+          "F-02"
+        ]
+      },
+      {
+        "id": "C-03",
+        "ref": "CWE-694",
+        "test": "Role names and role-to-function mapping (custom role names are not checked for duplicates; a collision fails the deploy, so no security impact)",
+        "result": "pass"
+      },
+      {
+        "id": "C-04",
+        "ref": "CWE-524",
+        "test": "API Gateway cache keys on authorized endpoints",
+        "result": "fail",
+        "findings": [
+          "F-01"
+        ]
+      },
+      {
+        "id": "C-05",
+        "ref": "CWE-862",
+        "test": "Cache invalidation requires authorization",
+        "result": "pass"
+      },
+      {
+        "id": "C-06",
+        "ref": "CWE-798",
+        "test": "Secrets in source, defaults or generated templates",
+        "result": "pass"
+      },
+      {
+        "id": "C-07",
+        "ref": "CWE-1357",
+        "test": "Dependencies and install scripts",
+        "result": "pass"
+      },
+      {
+        "id": "C-08",
+        "ref": "Deployment",
+        "test": "Behavior of deployed stacks",
+        "result": "out-of-scope",
+        "reason": "Static review only; no stack was deployed for this engagement."
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "F-01",
+      "title": "Caching an authorized endpoint without a caller-specific cache key",
+      "cwe": "CWE-524",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N",
+        "rationale": "Exposure needs a deployment that turns caching on for an endpoint with an authorizer and leaves cacheKeyParameters empty (attack requirement present). An unauthenticated request can then be answered with another caller's cached response, a limited read of that caller's data."
+      },
+      "owasp": [
+        {
+          "list": "Top 10:2025",
+          "id": "A01",
+          "name": "Broken Access Control"
+        }
+      ],
+      "soc2": [
+        "CC6.1"
+      ],
+      "description": "The caching plugin builds the API Gateway cache key only from the endpoint's cacheKeyParameters, which default to an empty list. It accepts caching on an endpoint that has an authorizer without warning that the cache key then ignores the caller.",
+      "impact": "A service that enables caching on a per-user endpoint and forgets the Authorization header as a key parameter serves one user's response to the next caller within the cache TTL.",
+      "remediation": {
+        "shortTerm": "Fail the deploy, or warn, when caching is enabled on an endpoint with an authorizer and no cache key parameter names the caller.",
+        "longTerm": "Add the Authorization header to the cache key by default for authorized endpoints, with an explicit opt-out for responses that are the same for every caller.",
+        "owner": "serverless plugin maintainers",
+        "targetDate": "2026-12-31"
+      },
+      "results": [
+        "manual-review/shared-cache-on-authorized-endpoint@packages/serverless-api-gateway-caching/[redacted]:0"
+      ],
+      "status": "open",
+      "difficulty": {
+        "level": "Low",
+        "basis": "Once a service is misconfigured this way, any caller who requests the endpoint within the TTL receives the cached response; no special tooling."
+      },
+      "exploitScenario": "A team enables caching on GET /me, which has a Cognito authorizer, and does not list a cache key parameter. User A calls it; user B calls it seconds later and receives user A's profile from the cache.",
+      "score": 6.3,
+      "severity": "Medium"
+    },
+    {
+      "id": "F-02",
+      "title": "Configuration strings interpolated into Fn::Sub without escaping",
+      "cwe": "CWE-1336",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:L/AC:L/AT:P/PR:H/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N",
+        "rationale": "Only someone who can edit the service's serverless.yml controls the input (local, high privilege), and a ${...} sequence in a bucket or bus name changes the generated policy resource. That is a limited integrity effect on the generated IAM policy."
+      },
+      "owasp": [
+        {
+          "list": "Top 10:2025",
+          "id": "A05",
+          "name": "Injection"
+        }
+      ],
+      "soc2": [
+        "CC8.1"
+      ],
+      "description": "The IAM roles plugin builds policy resource ARNs by placing configuration values inside an Fn::Sub template. A value that contains ${...} is read by CloudFormation as a substitution, not as literal text.",
+      "impact": "A bucket or event-bus name with a ${...} sequence produces a policy for a different resource than the one written in the configuration. This is hardening: the person who controls the input can already edit the policy directly.",
+      "remediation": {
+        "shortTerm": "Escape ${ as ${! in configuration values before placing them in an Fn::Sub template.",
+        "longTerm": "Build ARNs with Fn::Join so configuration values are never parsed as templates.",
+        "owner": "serverless plugin maintainers",
+        "targetDate": "2026-12-31"
+      },
+      "results": [
+        "manual-review/unescaped-fn-sub-interpolation@packages/serverless-iam-roles-per-function/[redacted]:0"
+      ],
+      "status": "open",
+      "difficulty": {
+        "level": "High",
+        "basis": "Needs write access to the service's deployment configuration, which already allows editing the policy directly."
+      },
+      "exploitScenario": "A contributor sets a bucket name of reports-${AWS::AccountId}-x in serverless.yml. The generated policy grants access to a bucket whose name CloudFormation resolves, not the literal name reviewers read in the pull request.",
+      "score": 1.8,
+      "severity": "Low"
+    }
+  ],
+  "triage": {},
+  "inputs": {
+    "results.sarif": "68251e2a18a820fded9a25ace595b4d1fe7617563108a86cd3bd194534e6fb44",
+    "engagement.json": "d057adaeb7027b111d10463e801ad9860b068e6194323ecc29749bd4d1dc42c3",
+    "findings.json": "836c39c106b2de6fcff5f557f1a37d8d98a1843aecd1a8818026128be8b58302"
+  }
+}

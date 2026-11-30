@@ -446,3 +446,37 @@ test('the assessment summary holds no finding detail and says it is not a SOC 2 
   assert.match(letter, /2026-11-26/);
   assert.match(letter, /30c386a/);
 });
+
+// Published samples: each must validate clean, re-render byte for byte, and keep open finding
+// locations redacted (the samples are public).
+for (const name of fs.readdirSync(path.join(here, 'samples'))) {
+  const dir = path.join(here, 'samples', name);
+  const read = (f) => fs.readFileSync(path.join(dir, f), 'utf8');
+  const files = ['results.sarif', 'engagement.json', 'findings.json'];
+  const input = {
+    sarif: JSON.parse(read('results.sarif')),
+    engagement: JSON.parse(read('engagement.json')),
+    findings: JSON.parse(read('findings.json')),
+  };
+  test(`sample ${name}: validates, re-renders, redacts open findings`, () => {
+    assert.deepEqual(validate(input), []);
+    const hashes = Object.fromEntries(
+      files.map((f) => [
+        f,
+        crypto.createHash('sha256').update(read(f)).digest('hex'),
+      ]),
+    );
+    assert.equal(
+      render({ ...input, hashes }),
+      read('out/report.html'),
+      `re-run report/cli.mjs for samples/${name} and review the diff`,
+    );
+    for (const f of input.findings.findings.filter((x) => x.status === 'open'))
+      for (const k of f.results)
+        assert.match(
+          k,
+          /\[redacted\]:0$/,
+          `${f.id}: open finding location must be redacted`,
+        );
+  });
+}

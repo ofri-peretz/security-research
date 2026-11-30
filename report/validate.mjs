@@ -280,3 +280,52 @@ export function validate({ engagement, sarif, findings, log }) {
   if (log !== undefined) validateRetestEvidence(findings, log, errors);
   return errors;
 }
+
+// node report/validate.mjs <report.json> [results.sarif]: re-checks a built report against its
+// SARIF (default: results.sarif beside the report, where sr scan writes it). Exits 1 listing every problem.
+// Not top-level await: scan-report.mjs imports this module, so awaiting it here would deadlock.
+if (process.argv[1] === import.meta.filename) main();
+async function main() {
+  const file = process.argv[2];
+  if (!file) {
+    console.error(
+      'usage: node report/validate.mjs <report.json> [results.sarif]',
+    );
+    process.exit(2);
+  }
+  // eslint-disable-next-line node-security/no-arbitrary-file-access -- CLI; the path is the operator's own argument (plugin FP: CLI args are the intended input)
+  const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const sarifFile =
+    process.argv[3] ?? path.join(path.dirname(file), 'results.sarif');
+  const sarifText = fs.readFileSync(sarifFile, 'utf8');
+  const errors = [];
+  if (report.kind === 'scan') {
+    const { validateScan } = await import('./scan-report.mjs');
+    validateScan(report, sarifText, errors);
+  } else {
+    const { createHash } = await import('node:crypto');
+    if (
+      // eslint-disable-next-line secure-coding/no-insecure-comparison -- both sides are public sha256 digests, not secrets
+      report.inputs?.[path.basename(sarifFile)] !==
+      createHash('sha256').update(sarifText).digest('hex')
+    )
+      errors.push(
+        `report: ${sarifFile} does not match the sha256 the report recorded`,
+      );
+    errors.push(
+      ...validate({
+        engagement: report.engagement,
+        sarif: JSON.parse(sarifText),
+        findings: { findings: report.findings, triage: report.triage },
+      }),
+    );
+  }
+  if (errors.length) {
+    console.error(`${file}: ${errors.length} problem(s):`);
+    for (const e of errors) console.error(`  ✖ ${e}`);
+    process.exit(1);
+  }
+  console.log(
+    `${file}: valid (${report.kind ?? 'assessment'} report, ${report.findings.length} findings)`,
+  );
+}

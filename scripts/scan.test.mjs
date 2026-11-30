@@ -2,7 +2,7 @@
 // with no false positives, and `sr scan` output passes the report validator.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -78,4 +78,63 @@ test('sr scan: results.sarif and the report pass validate()', () => {
   } finally {
     fs.rmSync(out, { recursive: true, force: true });
   }
+});
+
+// Roadmap section 6: `sr scan <lab> --report out/ && node report/validate.mjs out/report.json`.
+test('sr scan --report: the standalone report validates, and tampering is refused', () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'sr-report-'));
+  const check = (...a) =>
+    spawnSync(
+      process.execPath,
+      [path.join(root, 'report/validate.mjs'), ...a],
+      {
+        encoding: 'utf8',
+      },
+    );
+  try {
+    execFileSync(process.execPath, [
+      path.join(import.meta.dirname, 'sr.mjs'),
+      'scan',
+      lab,
+      '--report',
+      out,
+    ]);
+    const file = path.join(out, 'report.json');
+    const report = read(file);
+    assert.equal(report.kind, 'scan');
+    assert.deepEqual(
+      report.findings.map((f) => [f.rule, f.cwe, f.results.length]),
+      [[want.rootCauseRule, 'CWE-78', 1]],
+    );
+    assert.ok(fs.existsSync(path.join(out, 'report.html')));
+    assert.equal(check(file).status, 0, check(file).stderr);
+
+    const tamper = (edit, pattern) => {
+      const r = structuredClone(report);
+      edit(r);
+      fs.writeFileSync(file, JSON.stringify(r));
+      const res = check(file);
+      assert.equal(res.status, 1);
+      assert.match(res.stderr, pattern);
+    };
+    tamper((r) => (r.findings[0].cwe = 'CWE-79'), /disagrees with mapping/);
+    tamper((r) => (r.findings = []), /exactly the SARIF results/);
+    tamper((r) => (r.notice = 'Triaged.'), /notice/);
+    tamper((r) => (r.inputs['results.sarif'] = '0'), /sha256/);
+  } finally {
+    fs.rmSync(out, { recursive: true, force: true });
+  }
+});
+
+test('report/validate.mjs re-checks an assessment report against its SARIF', () => {
+  const res = spawnSync(
+    process.execPath,
+    [
+      path.join(root, 'report/validate.mjs'),
+      path.join(root, 'report/dogfood/out/report.json'),
+      path.join(root, 'report/dogfood/results.sarif'),
+    ],
+    { encoding: 'utf8' },
+  );
+  assert.equal(res.status, 0, res.stderr);
 });

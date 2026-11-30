@@ -4,7 +4,7 @@
 // machine (report, publish) print a dry run unless given --send / --pr.
 //
 //   node scripts/sr.mjs hunt <npm-package>[@version] [--strict]
-//   sr scan <dir> [--preset mcp-server] [--strict] [--out <dir>] [--engagement e.json --findings f.json]
+//   sr scan <dir> [--preset mcp-server] [--strict] [--out <dir> | --report <dir>] [--engagement e.json --findings f.json]
 //   node scripts/sr.mjs finding new <owner/repo> <npm-package> "<title>"
 //   node scripts/sr.mjs finding list
 //   node scripts/sr.mjs report <SR-id> [--send]
@@ -116,6 +116,7 @@ const commands = {
         preset: { type: 'string', default: 'mcp-server' },
         strict: { type: 'boolean' },
         out: { type: 'string', default: 'sr-scan' },
+        report: { type: 'string' },
         engagement: { type: 'string' },
         findings: { type: 'string' },
       },
@@ -127,7 +128,7 @@ const commands = {
       fail(`unknown preset ${o.preset}; one of: ${Object.keys(PRESETS)}`);
     if (!!o.engagement !== !!o.findings)
       fail('--engagement and --findings go together');
-    const out = path.resolve(o.out);
+    const out = path.resolve(o.report ?? o.out);
     fs.mkdirSync(out, { recursive: true });
     const level = o.strict ? 'strict' : 'recommended';
     const { files, sarif } = await lintToSarif(target, o.preset, level);
@@ -152,6 +153,23 @@ const commands = {
           path.join(out, 'report.html'),
         ],
         { stdio: 'inherit' },
+      );
+      return;
+    }
+    if (o.report) {
+      const { scanReport, renderScan } =
+        await import('../report/scan-report.mjs');
+      const report = scanReport(fs.readFileSync(sarifPath, 'utf8'), {
+        target: path.basename(target),
+        date: today,
+      });
+      fs.writeFileSync(
+        path.join(out, 'report.json'),
+        JSON.stringify(report, null, 2) + '\n',
+      );
+      fs.writeFileSync(path.join(out, 'report.html'), renderScan(report));
+      console.log(
+        `Automated scan report (untriaged): ${path.join(out, 'report.json')}. Check it with node report/validate.mjs.`,
       );
       return;
     }

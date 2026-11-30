@@ -22,7 +22,7 @@
       "eslint-plugin-mongodb-security": "10.1.5",
       "eslint-plugin-mysql-security": "2.0.5",
       "eslint-plugin-nestjs-security": "4.3.3",
-      "eslint-plugin-node-security": "6.3.10",
+      "eslint-plugin-node-security": "6.4.0",
       "eslint-plugin-openai-security": "2.0.5",
       "eslint-plugin-postgresql-security": "3.0.8",
       "eslint-plugin-prisma-security": "2.0.5",
@@ -2218,6 +2218,10 @@
         {
           "id": "express-security/no-idor-resource-access",
           "cvss": 7.5
+        },
+        {
+          "id": "node-security/require-ws-message-authorization",
+          "cvss": 8.1
         }
       ],
       "cves": []
@@ -3156,6 +3160,22 @@
           "cvss": "7.5 (v3.1)"
         }
       ]
+    },
+    {
+      "cwe": "CWE-1385",
+      "name": "Missing Origin Validation in WebSockets",
+      "owasp": [
+        "A07:2025",
+        "A07:2021"
+      ],
+      "top25": false,
+      "rules": [
+        {
+          "id": "node-security/no-unanchored-ws-origin-check",
+          "cvss": 8.1
+        }
+      ],
+      "cves": []
     },
     {
       "cwe": "CWE-1427",

@@ -12,12 +12,9 @@ Versions: `node-security@6.3.10`, `secure-coding@6.5.9`, `mcp-sdk-security@2.1.6
 ## Recall gaps: lab root causes with no rule
 
 grpc-1 and grpc-2 are caught by `grpc-security/no-identity-from-metadata` and
-`grpc-security/no-unguarded-reflection` (1.0.0).
-
-| Lab  | Root cause                                                        | CWE      |
-| ---- | ----------------------------------------------------------------- | -------- |
-| ws-1 | No per-message membership check in a `ws` message handler         | CWE-639  |
-| ws-2 | Origin header used as authentication; allowlist regex without `$` | CWE-1385 |
+`grpc-security/no-unguarded-reflection` (1.0.0). ws-1 and ws-2 are caught by
+`node-security/require-ws-message-authorization` and `node-security/no-unanchored-ws-origin-check`
+(6.4.0). Every protocol lab with a real SDK now has a rule; ai-2 and ai-3 are toy models.
 
 ## Real-world recall: known CVEs our plugins miss
 

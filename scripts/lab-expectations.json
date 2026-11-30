@@ -30,16 +30,14 @@
       "fixedHits": {}
     },
     "ws-1": {
-      "rootCauseRule": null,
-      "gap": "per-message authorization (CWE-639)",
+      "rootCauseRule": "node-security/require-ws-message-authorization",
       "fixedHits": {
         "secure-coding/no-hardcoded-credentials": "true positive in a lab fixture: guest/guest user",
         "secure-coding/no-insecure-comparison": "true positive: password compared with !==, outside the lab's lesson"
       }
     },
     "ws-2": {
-      "rootCauseRule": null,
-      "gap": "Origin as auth, unanchored regex (CWE-290/1385)",
+      "rootCauseRule": "node-security/no-unanchored-ws-origin-check",
       "fixedHits": {}
     },
     "ws-3": {

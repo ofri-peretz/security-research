@@ -34,7 +34,7 @@
   },
   "dependencies": {
     "eslint": "^9.39.5",
-    "eslint-plugin-node-security": "^6.3.10",
+    "eslint-plugin-node-security": "^6.4.0",
     "eslint-plugin-secure-coding": "^6.5.9",
     "eslint-plugin-mcp-sdk-security": "^2.1.6"
   },

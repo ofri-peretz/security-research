@@ -2,6 +2,7 @@
   "ignorePatterns": [
     "protocol-ctf/challenges/**",
     "protocol-ctf/solutions/**",
-    "report/vendor/**"
+    "report/vendor/**",
+    ".claude/hooks/**"
   ]
 }

@@ -16,6 +16,7 @@ export default [
       'protocol-ctf/solutions/**',
       'report/vendor/**',
       '.claude/hooks/**',
+      '.claude/worktrees/**',
     ],
   },
   {

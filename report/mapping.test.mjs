@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { findings, issues } from './mapping.mjs';
+import { cell, findings, issues } from './mapping.mjs';
 import { nvdFact } from '../scripts/reconcile-standards.mjs';
 
 const rule = (id, cwe, cvss = 7) => ({
@@ -124,4 +124,9 @@ test('nvdFact prefers the newest CVSS version and the primary source, drops NVD-
     published: '2025-01-02',
   });
   assert.equal(nvdFact({ vulnerabilities: [] }), null);
+});
+
+test('markdown cells escape backslashes before pipes', () => {
+  assert.equal(cell('a|b'), 'a\\|b');
+  assert.equal(cell('a\\|b'), 'a\\\\\\|b');
 });

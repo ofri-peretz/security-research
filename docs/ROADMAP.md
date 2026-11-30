@@ -1,28 +1,26 @@
 # Roadmap
 
-The goal is a security-testing service: we test a client's application and hand over a report
-that their SOC 2 auditor and their prospects accept. Four tracks feed it. Research earns the
-public credits that make a new vendor credible. The sync loop turns every finding into a lint
-rule. Dogfooding proves our own packages on this repo. Productizing ships the checks so a
-client can run them without us. Each item links the file that holds its detail. An item is
+The goal is to conduct security assessments and produce reports that a SOC 2 auditor accepts,
+with every check shipped as a package anyone can run. There is no paid testing service.
+Research earns the public credits that make our reports credible. The sync loop turns every
+finding into a lint rule. Dogfooding proves our own packages on this repo. Productizing ships
+the checks so a team runs them in its own CI. Each item links the file that holds its detail. An item is
 done when the check in its last column passes.
 
 ## 1. Reports an auditor accepts
 
-| Item                                                                       | Source                                               | Done when                                                                                                  |
-| -------------------------------------------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Auditor-ready outputs: SOC 2 control mapping, retest status, signed letter | [spec](specs/2026-11-29-auditor-ready-outputs.md)    | Built ([#11](https://github.com/ofri-peretz/security-research/pull/11)); owner review recorded in the spec |
-| Evidence capture: scope-checked, hash-chained, recorded while testing      | [spec](specs/2026-11-29-evidence-capture.md)         | Built ([#10](https://github.com/ofri-peretz/security-research/pull/10)); owner review recorded in the spec |
-| A redacted sample report from a pilot engagement                           | [report v2 spec](specs/2026-11-26-report-v2-saas.md) | `report/samples/` holds it and `npm run verify` passes on it                                               |
+| Item                                                                                                        | Source                                               | Done when                                                                                                  |
+| ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Auditor-ready outputs: SOC 2 control mapping, retest status, signed letter                                  | [spec](specs/2026-11-29-auditor-ready-outputs.md)    | Built ([#11](https://github.com/ofri-peretz/security-research/pull/11)); owner review recorded in the spec |
+| Evidence capture: scope-checked, hash-chained, recorded while testing                                       | [spec](specs/2026-11-29-evidence-capture.md)         | Built ([#10](https://github.com/ofri-peretz/security-research/pull/10)); owner review recorded in the spec |
+| A redacted sample report from an authorized assessment (our own apps or an open-source project that agrees) | [report v2 spec](specs/2026-11-26-report-v2-saas.md) | `report/samples/` holds it and `npm run verify` passes on it                                               |
 
-## 2. Able to take an engagement
+## 2. Able to conduct an assessment
 
-| Item                                                                        | Source                                                               | Done when                                  |
-| --------------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------ |
-| The authorization and rules-of-engagement form is reviewed by a lawyer      | [engagement workflow](decisions/2026-11-26-engagement-workflow.md)   | That decision records the review date      |
-| Professional and cyber liability insurance                                  | owner                                                                | The policy is recorded in the private repo |
-| A trust page: where client data lives, the authorization statement, credits | [AUTHORIZATION.md](../AUTHORIZATION.md), [CREDITS.md](../CREDITS.md) | Live and linked from the README            |
-| A tester credential buyers ask for (OSCP)                                   | owner                                                                | Certificate held                           |
+| Item                                                                            | Source                                                               | Done when                             |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------- |
+| The authorization and rules-of-engagement form is reviewed by a lawyer          | [engagement workflow](decisions/2026-11-26-engagement-workflow.md)   | That decision records the review date |
+| A trust page: where assessment data lives, the authorization statement, credits | [AUTHORIZATION.md](../AUTHORIZATION.md), [CREDITS.md](../CREDITS.md) | Live and linked from the README       |
 
 ## 3. Credits and a public track record
 
@@ -58,18 +56,17 @@ the packages from the other repos:
 
 ## 6. Productizing the checks
 
-The same checks we run in an engagement, shipped so a client runs them in their own CI.
+The same checks we run in an assessment, shipped so any team runs them in its own CI.
 
-| Item                                                                                                                | Done when                                                 |
-| ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| Stack presets: one config per stack (Next.js + Prisma, NestJS + TypeORM, an MCP server) composing the right plugins | Each preset lints its lab with zero false positives       |
-| `npx` scan: lint a repo with the matching preset and write SARIF plus the findings report                           | Runs on a lab and the output passes `report/validate.mjs` |
-| A GitHub Action that uploads that SARIF to code scanning                                                            | A lab repo shows alerts in its Security tab               |
-| A free self-serve report as the entry point to a paid engagement                                                    | The report links to the engagement intake                 |
+| Item                                                                                                                | Done when                                                        |
+| ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Stack presets: one config per stack (Next.js + Prisma, NestJS + TypeORM, an MCP server) composing the right plugins | Each preset lints its lab with zero false positives              |
+| `npx` scan: lint a repo with the matching preset and write SARIF plus the findings report                           | Runs on a lab and the output passes `report/validate.mjs`        |
+| A GitHub Action that uploads that SARIF to code scanning                                                            | A lab repo shows alerts in its Security tab                      |
+| The findings report generator usable on its own, from that scan's SARIF                                             | `npx` on a lab writes a report that passes `report/validate.mjs` |
 
 ## Deferred
 
-- **A SOC 2 report for us as a vendor.** Client data never leaves the tester's machine
-  (workspaces are 0700/0600, outside git), so a trust page and questionnaire answers cover
-  early buyers. Revisit when a buyer requires it.
+- **A paid testing service, and with it insurance, a SOC 2 report for us and a buyer-facing
+  credential.** Decided 2026-11-29: we don't sell testing. Packages, never services.
 - **HackerOne and Bugcrowd programs.** Hold until the weekly hunt produces a steady flow.

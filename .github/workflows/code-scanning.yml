@@ -1,0 +1,34 @@
+name: sr scan code scanning
+# Roadmap section 6: `sr scan` SARIF in GitHub code scanning. The labs are vulnerable on purpose,
+# so their alerts are the answer key; CodeQL (codeql.yml) skips them, this workflow is for them.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx sr scan protocol-ctf/challenges --out sarif-out
+      # sr scan writes uris relative to the scanned dir; code scanning resolves them from the repo root.
+      - run: |
+          jq '.runs[].results[].locations[].physicalLocation.artifactLocation.uri |= "protocol-ctf/challenges/" + .' \
+            sarif-out/results.sarif > sr-scan.sarif
+      - uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4
+        with:
+          sarif_file: sr-scan.sarif
+          category: sr-scan

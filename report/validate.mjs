@@ -293,6 +293,7 @@ async function main() {
     );
     process.exit(2);
   }
+  // eslint-disable-next-line node-security/no-arbitrary-file-access -- CLI; the path is the operator's own argument (plugin FP: CLI args are the intended input)
   const report = JSON.parse(fs.readFileSync(file, 'utf8'));
   const sarifFile =
     process.argv[3] ?? path.join(path.dirname(file), 'results.sarif');
@@ -304,6 +305,7 @@ async function main() {
   } else {
     const { createHash } = await import('node:crypto');
     if (
+      // eslint-disable-next-line secure-coding/no-insecure-comparison -- both sides are public sha256 digests, not secrets
       report.inputs?.[path.basename(sarifFile)] !==
       createHash('sha256').update(sarifText).digest('hex')
     )

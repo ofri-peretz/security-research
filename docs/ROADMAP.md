@@ -13,7 +13,7 @@ done when the check in its last column passes.
 | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | Auditor-ready outputs: SOC 2 control mapping, retest status, signed letter                                  | [spec](specs/2026-11-29-auditor-ready-outputs.md)    | Built ([#11](https://github.com/ofri-peretz/security-research/pull/11)); owner review recorded in the spec |
 | Evidence capture: scope-checked, hash-chained, recorded while testing                                       | [spec](specs/2026-11-29-evidence-capture.md)         | Built ([#10](https://github.com/ofri-peretz/security-research/pull/10)); owner review recorded in the spec |
-| A redacted sample report from an authorized assessment (our own apps or an open-source project that agrees) | [report v2 spec](specs/2026-11-26-report-v2-saas.md) | `report/samples/` holds it and `npm run verify` passes on it                                               |
+| A redacted sample report from an authorized assessment (our own apps or an open-source project that agrees) | [report v2 spec](specs/2026-11-26-report-v2-saas.md) | Done: `report/samples/serverless-plugins/` (our serverless plugins), checked by `npm run verify`           |
 
 ## 2. Able to conduct an assessment
 

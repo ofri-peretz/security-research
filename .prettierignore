@@ -13,3 +13,4 @@ docs/standards/mapping.md
 docs/standards/mapping.json
 # Vendored byte-for-byte from hookset (`hookset check` requires them identical to the canonical copy).
 .claude/hooks/
+report/samples/*/out/

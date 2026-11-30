@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security assessment: serverless framework plugins (sample, redacted): serverless plugin packages 04d85a1</title>
+<style>
+  :root { --ink:#1a1d21; --muted:#5b6470; --line:#d9dde3; --bg:#fff; --accent:#1f4e79;
+    --crit:#7a0d1a; --high:#b3261e; --med:#8a5a00; --low:#245b2e; --none:#5b6470; }
+  * { box-sizing: border-box; }
+  body { font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); margin: 0; }
+  main { max-width: 52rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+  h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .5rem; color: var(--accent); }
+  h2 { font-size: 1.35rem; margin: 2.5rem 0 .75rem; padding-bottom: .3rem; border-bottom: 2px solid var(--accent); }
+  h3 { font-size: 1.1rem; margin: 1.75rem 0 .5rem; }
+  h4 { font-size: .95rem; margin: 1rem 0 .25rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  p, li { max-width: 46rem; }
+  code { font: .85em/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: #f3f5f7; padding: .05em .3em; border-radius: 3px; overflow-wrap: anywhere; }
+  table { border-collapse: collapse; width: 100%; margin: .5rem 0 1rem; font-size: .92rem; }
+  th, td { text-align: left; vertical-align: top; padding: .4rem .55rem; border-bottom: 1px solid var(--line); }
+  thead th { background: #f3f5f7; }
+  .nowrap { white-space: nowrap; }
+  .num { text-align: center; }
+  .kv th { width: 11rem; color: var(--muted); font-weight: 600; }
+  .cover { border-bottom: 1px solid var(--line); padding-bottom: 1.5rem; margin-bottom: 1rem; }
+  .cover dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; margin: 1rem 0; }
+  .cover dt { color: var(--muted); }
+  .notice { border-left: 4px solid var(--accent); background: #eef3f8; padding: .75rem 1rem; margin: 1rem 0; }
+  .sev { display: inline-block; font-size: .75rem; font-weight: 700; padding: .1em .5em; border-radius: 3px; color: #fff; vertical-align: middle; }
+  .sev-critical { background: var(--crit); } .sev-high { background: var(--high); } .sev-medium { background: var(--med); }
+  .sev-low { background: var(--low); } .sev-none { background: var(--none); }
+  .counts { display: flex; flex-wrap: wrap; gap: .75rem; margin: .75rem 0; padding: 0; list-style: none; }
+  .counts li { border: 1px solid var(--line); border-radius: 6px; padding: .5rem .9rem; min-width: 7rem; }
+  .counts b { display: block; font-size: 1.5rem; }
+  a { color: var(--accent); }
+  footer { margin-top: 3rem; color: var(--muted); font-size: .85rem; }
+  @media print {
+    body { font-size: 10.5pt; } main { max-width: none; padding: 0; }
+    h2, h3, h4 { break-after: avoid-page; } table, .counts { break-inside: avoid-page; }
+    tr { break-inside: avoid; } thead { display: table-header-group; }
+    .counts li { min-width: 5.5rem; padding: .35rem .6rem; } .counts b { font-size: 1.2rem; }
+    a { color: inherit; text-decoration: none; }
+    @page { size: A4; margin: 18mm 16mm; }
+  }
+</style>
+</head>
+<body>
+<main>
+<header class="cover">
+  <h1>Security assessment: serverless framework plugins (sample, redacted)</h1>
+  <p><strong>serverless plugin packages</strong> at <code>04d85a1</code></p>
+  <dl>
+    <dt>Prepared for</dt><dd>ofriperetz.dev serverless (internal, owner-authorized)</dd>
+    <dt>Prepared by</dt><dd>security-research maintainers</dd>
+    <dt>Test period</dt><dd>2026-11-30 to 2026-11-30</dd>
+    <dt>Issued</dt><dd>2026-11-30, version 1.0</dd>
+  </dl>
+  <p class="notice"><strong>Public sample: open finding locations are redacted. The unredacted report stays with the code owners.</strong></p>
+  <p class="notice"><strong>This is not a SOC 2 report.</strong> Only a licensed CPA firm can issue a SOC 2 report.
+  This assessment is evidence of vulnerability identification and remediation that the client's auditor may choose to rely on.
+  The SOC 2 criteria named here are the tester's mapping, not the auditor's conclusion.</p>
+</header>
+
+<h2>Executive summary</h2>
+<p>Two open findings, one medium and one low, and no vulnerability exploitable in the plugins as shipped without a service misconfiguring them. The caching plugin lets a service cache an authorized endpoint without a caller-specific cache key and does not warn (F-01). The IAM roles plugin places configuration strings inside Fn::Sub templates without escaping (F-02), which matters only to someone who can already edit the deployment configuration. Exact source locations of open findings are redacted in this public sample.</p>
+<ul class="counts">
+  <li><span class="sev sev-critical">Critical</span><b>0</b>findings</li><li><span class="sev sev-high">High</span><b>0</b>findings</li><li><span class="sev sev-medium">Medium</span><b>1</b>findings</li><li><span class="sev sev-low">Low</span><b>1</b>findings</li>
+  <li><span>Open</span><b>2</b>of 2</li>
+</ul>
+<h3>Severity and difficulty</h3>
+<table>
+  <thead><tr><th>Severity</th><th class="num">Low difficulty</th><th class="num">Medium difficulty</th><th class="num">High difficulty</th></tr></thead>
+  <tbody>
+  <tr><td><span class="sev sev-critical">Critical</span></td><td class="num">–</td><td class="num">–</td><td class="num">–</td></tr><tr><td><span class="sev sev-high">High</span></td><td class="num">–</td><td class="num">–</td><td class="num">–</td></tr><tr><td><span class="sev sev-medium">Medium</span></td><td class="num"><a href="#F-01">F-01</a></td><td class="num">–</td><td class="num">–</td></tr><tr><td><span class="sev sev-low">Low</span></td><td class="num">–</td><td class="num">–</td><td class="num"><a href="#F-02">F-02</a></td></tr>
+  </tbody>
+</table>
+<h3>Highest risks</h3>
+<ol><li><span class="sev sev-medium">Medium</span> <a href="#F-01">F-01. Caching an authorized endpoint without a caller-specific cache key</a> (low difficulty): Open.</li><li><span class="sev sev-low">Low</span> <a href="#F-02">F-02. Configuration strings interpolated into Fn::Sub without escaping</a> (high difficulty): Open.</li></ol>
+<h3>Strategic recommendations</h3><ul><li>Make unsafe configuration fail the deploy rather than pass silently (F-01).</li><li>Never let configuration text be parsed as a template or expression (F-02).</li></ul>
+<h3>What is working well</h3><ul><li>Generated IAM statements are scoped to the resources each function names, with no wildcard actions by default.</li><li>Cache invalidation requires authorization by default.</li><li>No package has an install script, and no secret is read or written by the plugins.</li></ul>
+
+
+<h2>Engagement</h2>
+<table class="kv">
+  <tr><th>System boundary</th><td>Source of three packages at commit 04d85a1: serverless-api-gateway-caching, serverless-iam-roles-per-function and serverless-devkit (1.0.1 each).</td></tr>
+  <tr><th>Target version</th><td><code>04d85a1</code></td></tr>
+  <tr><th>Assessment type</th><td>Point in time</td></tr>
+  <tr><th>Methodology</th><td>Static manual review of the TypeScript sources against the areas in the coverage table: generated IAM policies, role mapping, cache keys and invalidation, configuration input handling, secrets and dependencies. Our ESLint security preset lints JavaScript only, so it was not run on these TypeScript sources.</td></tr>
+  <tr><th>Rules of engagement</th><td>Authorized by the code owner for a static review of a read-only export of the repository. No deployment, account or network was tested.</td></tr>
+  <tr><th>Level of effort</th><td>One tester, half a working day.</td></tr>
+  <tr><th>Tester independence</th><td>Not independent: the owner&#39;s team wrote the code. This sample shows the report format on a real assessment of our own app; a client engagement would use a tester independent of the code&#39;s authors.</td></tr>
+  <tr><th>Limitations</th><td>Static review only. No plugin was deployed and no AWS account was touched, so findings describe what the generated CloudFormation would do, not observed behavior.</td></tr>
+  <tr><th>Not tested</th><td>The other packages and apps in the repository, the Serverless Framework itself, AWS services, and deployed stacks.</td></tr>
+</table>
+<h3>Timeline</h3>
+<table>
+  <thead><tr><th>Date</th><th>Event</th></tr></thead>
+  <tbody><tr><td class="nowrap">2026-11-30</td><td>Read-only export of the target commit</td></tr><tr><td class="nowrap">2026-11-30</td><td>Static manual review of the three packages</td></tr><tr><td class="nowrap">2026-11-30</td><td>Report version 1.0 issued</td></tr></tbody>
+</table>
+
+<h2>Standards</h2>
+<table>
+  <thead><tr><th>Standard</th><th>Edition</th><th>Used for</th></tr></thead>
+  <tbody>
+  <tr><td><a href="https://www.first.org/cvss/v4-0/">CVSS</a></td><td>v4.0</td><td>Severity, scored with FIRST&#39;s reference implementation</td></tr><tr><td><a href="https://top10.owasp.org/2025">OWASP Top 10</a></td><td>2025</td><td>Risk category</td></tr><tr><td><a href="https://www.aicpa-cima.com/resources/article/2017-trust-services-criteria-with-revised-points-of-focus-2022">SOC 2 Trust Services Criteria</a></td><td>2017, revised points of focus 2022</td><td>Criteria this evidence supports (tester&#39;s mapping)</td></tr>
+  </tbody>
+</table>
+
+<h2>Coverage</h2>
+<p>Every test performed and its result, including the ones that passed, so it is clear what was examined and found sound.
+5 passed, 2 failed, 0 not applicable, 1 out of scope.</p>
+<table>
+  <thead><tr><th>ID</th><th>Reference</th><th>Test</th><th>Result</th></tr></thead>
+  <tbody>
+  <tr><td class="nowrap">C-01</td><td>CWE-269</td><td>Generated IAM policies grant only the actions and resources each function names</td><td class="nowrap">pass</td></tr><tr><td class="nowrap">C-02</td><td>CWE-1336</td><td>Configuration values placed into CloudFormation intrinsic functions</td><td class="nowrap">fail: <a href="#F-02">F-02</a></td></tr><tr><td class="nowrap">C-03</td><td>CWE-694</td><td>Role names and role-to-function mapping (custom role names are not checked for duplicates; a collision fails the deploy, so no security impact)</td><td class="nowrap">pass</td></tr><tr><td class="nowrap">C-04</td><td>CWE-524</td><td>API Gateway cache keys on authorized endpoints</td><td class="nowrap">fail: <a href="#F-01">F-01</a></td></tr><tr><td class="nowrap">C-05</td><td>CWE-862</td><td>Cache invalidation requires authorization</td><td class="nowrap">pass</td></tr><tr><td class="nowrap">C-06</td><td>CWE-798</td><td>Secrets in source, defaults or generated templates</td><td class="nowrap">pass</td></tr><tr><td class="nowrap">C-07</td><td>CWE-1357</td><td>Dependencies and install scripts</td><td class="nowrap">pass</td></tr><tr><td class="nowrap">C-08</td><td>Deployment</td><td>Behavior of deployed stacks <em>(Static review only; no stack was deployed for this engagement.)</em></td><td class="nowrap">out-of-scope</td></tr>
+  </tbody>
+</table>
+
+<h2>Findings overview</h2>
+<table>
+  <thead><tr><th>ID</th><th>Finding</th><th>Severity</th><th>Difficulty</th><th>CWE</th><th>Status</th></tr></thead>
+  <tbody>
+  <tr><td class="nowrap"><a href="#F-01">F-01</a></td><td>Caching an authorized endpoint without a caller-specific cache key</td><td class="nowrap"><span class="sev sev-medium">Medium</span> 6.3</td><td>Low</td><td class="nowrap">CWE-524</td><td>Open</td></tr><tr><td class="nowrap"><a href="#F-02">F-02</a></td><td>Configuration strings interpolated into Fn::Sub without escaping</td><td class="nowrap"><span class="sev sev-low">Low</span> 1.8</td><td>High</td><td class="nowrap">CWE-1336</td><td>Open</td></tr>
+  </tbody>
+</table>
+
+<h2>Finding details</h2>
+
+<section class="finding" id="F-01">
+  <h3>F-01. Caching an authorized endpoint without a caller-specific cache key <span class="sev sev-medium">Medium</span></h3>
+  <table class="kv">
+    <tr><th>Severity</th><td><span class="sev sev-medium">Medium</span> 6.3, <code>CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N</code></td></tr>
+    <tr><th>Why this score</th><td>Exposure needs a deployment that turns caching on for an endpoint with an authorizer and leaves cacheKeyParameters empty (attack requirement present). An unauthenticated request can then be answered with another caller&#39;s cached response, a limited read of that caller&#39;s data.</td></tr>
+    <tr><th>Difficulty</th><td>Low: Once a service is misconfigured this way, any caller who requests the endpoint within the TTL receives the cached response; no special tooling.</td></tr>
+    
+    <tr><th>Weakness</th><td><a href="https://cwe.mitre.org/data/definitions/524.html">CWE-524</a> Use of Cache Containing Sensitive Information</td></tr>
+    <tr><th>OWASP</th><td>Top 10:2025 A01, Broken Access Control</td></tr>
+    
+    <tr><th>SOC 2 criteria</th><td>CC6.1</td></tr>
+    
+    <tr><th>Status</th><td>Open</td></tr>
+  </table>
+  <h4>Description</h4><p>The caching plugin builds the API Gateway cache key only from the endpoint&#39;s cacheKeyParameters, which default to an empty list. It accepts caching on an endpoint that has an authorizer without warning that the cache key then ignores the caller.</p>
+  <h4>Exploit scenario</h4><p>A team enables caching on GET /me, which has a Cognito authorizer, and does not list a cache key parameter. User A calls it; user B calls it seconds later and receives user A&#39;s profile from the cache.</p>
+  <h4>Impact</h4><p>A service that enables caching on a per-user endpoint and forgets the Authorization header as a key parameter serves one user&#39;s response to the next caller within the cache TTL.</p>
+  <h4>Evidence</h4><ul><li><code>packages/serverless-api-gateway-caching/[redacted]:</code>. Tool output (manual-review, <code>shared-cache-on-authorized-endpoint</code>): Caching is enabled for an endpoint with an authorizer and no cache key parameters; the cache key does not include the caller</li></ul>
+  
+  <h4>Remediation</h4>
+  <table class="kv">
+    <tr><th>Short term</th><td>Fail the deploy, or warn, when caching is enabled on an endpoint with an authorizer and no cache key parameter names the caller.</td></tr>
+    <tr><th>Long term</th><td>Add the Authorization header to the cache key by default for authorized endpoints, with an explicit opt-out for responses that are the same for every caller.</td></tr>
+    <tr><th>Owner</th><td>serverless plugin maintainers</td></tr>
+    <tr><th>Target date</th><td>2026-12-31</td></tr>
+  </table>
+</section>
+<section class="finding" id="F-02">
+  <h3>F-02. Configuration strings interpolated into Fn::Sub without escaping <span class="sev sev-low">Low</span></h3>
+  <table class="kv">
+    <tr><th>Severity</th><td><span class="sev sev-low">Low</span> 1.8, <code>CVSS:4.0/AV:L/AC:L/AT:P/PR:H/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N</code></td></tr>
+    <tr><th>Why this score</th><td>Only someone who can edit the service&#39;s serverless.yml controls the input (local, high privilege), and a ${...} sequence in a bucket or bus name changes the generated policy resource. That is a limited integrity effect on the generated IAM policy.</td></tr>
+    <tr><th>Difficulty</th><td>High: Needs write access to the service&#39;s deployment configuration, which already allows editing the policy directly.</td></tr>
+    
+    <tr><th>Weakness</th><td><a href="https://cwe.mitre.org/data/definitions/1336.html">CWE-1336</a> Improper Neutralization of Special Elements Used in a Template Engine</td></tr>
+    <tr><th>OWASP</th><td>Top 10:2025 A05, Injection</td></tr>
+    
+    <tr><th>SOC 2 criteria</th><td>CC8.1</td></tr>
+    
+    <tr><th>Status</th><td>Open</td></tr>
+  </table>
+  <h4>Description</h4><p>The IAM roles plugin builds policy resource ARNs by placing configuration values inside an Fn::Sub template. A value that contains ${...} is read by CloudFormation as a substitution, not as literal text.</p>
+  <h4>Exploit scenario</h4><p>A contributor sets a bucket name of reports-${AWS::AccountId}-x in serverless.yml. The generated policy grants access to a bucket whose name CloudFormation resolves, not the literal name reviewers read in the pull request.</p>
+  <h4>Impact</h4><p>A bucket or event-bus name with a ${...} sequence produces a policy for a different resource than the one written in the configuration. This is hardening: the person who controls the input can already edit the policy directly.</p>
+  <h4>Evidence</h4><ul><li><code>packages/serverless-iam-roles-per-function/[redacted]:</code>. Tool output (manual-review, <code>unescaped-fn-sub-interpolation</code>): A configuration string is interpolated into an Fn::Sub template without escaping ${</li></ul>
+  
+  <h4>Remediation</h4>
+  <table class="kv">
+    <tr><th>Short term</th><td>Escape ${ as ${! in configuration values before placing them in an Fn::Sub template.</td></tr>
+    <tr><th>Long term</th><td>Build ARNs with Fn::Join so configuration values are never parsed as templates.</td></tr>
+    <tr><th>Owner</th><td>serverless plugin maintainers</td></tr>
+    <tr><th>Target date</th><td>2026-12-31</td></tr>
+  </table>
+</section>
+
+<h2>SOC 2 evidence matrix</h2>
+<p>For the auditor: each Common Criterion this assessment provides evidence for, with the findings behind it and where they stand.</p>
+<table>
+  <thead><tr><th>Criterion</th><th>Findings</th><th>Open</th><th>Fix verified</th></tr></thead>
+  <tbody>
+  <tr><td>CC6.1</td><td><a href="#F-01">F-01</a></td><td>1</td><td>0</td></tr><tr><td>CC8.1</td><td><a href="#F-02">F-02</a></td><td>1</td><td>0</td></tr>
+  </tbody>
+</table>
+
+<h2>Control matrix</h2>
+<p>For the auditor: the controls each tested domain and each finding gives evidence for. This is the tester's mapping, not a conclusion that any control is met. Domains that were not applicable or out of scope are not listed as evidence.</p>
+<table>
+  <thead><tr><th>Standard</th><th>Control</th><th>Tested domains</th><th>Findings</th></tr></thead>
+  <tbody>
+  <tr><td class="nowrap">SOC 2</td><td><strong>CC4.1</strong> Ongoing and separate evaluations of controls</td><td>C-01 (pass), C-02 (fail), C-03 (pass), C-04 (fail), C-05 (pass), C-06 (pass), C-07 (pass)</td><td>–</td></tr><tr><td class="nowrap">SOC 2</td><td><strong>CC6.1</strong> Logical access security measures</td><td>–</td><td><a href="#F-01">F-01</a></td></tr><tr><td class="nowrap">SOC 2</td><td><strong>CC7.1</strong> Detection and monitoring of vulnerabilities</td><td>C-01 (pass), C-02 (fail), C-03 (pass), C-04 (fail), C-05 (pass), C-06 (pass), C-07 (pass)</td><td><a href="#F-01">F-01</a>, <a href="#F-02">F-02</a></td></tr><tr><td class="nowrap">SOC 2</td><td><strong>CC8.1</strong> Change management</td><td>–</td><td><a href="#F-02">F-02</a></td></tr><tr><td class="nowrap">ISO 27001</td><td><strong>8.8</strong> Management of technical vulnerabilities</td><td>–</td><td><a href="#F-01">F-01</a>, <a href="#F-02">F-02</a></td></tr><tr><td class="nowrap">ISO 27001</td><td><strong>8.29</strong> Security testing in development and acceptance</td><td>C-01 (pass), C-02 (fail), C-03 (pass), C-04 (fail), C-05 (pass), C-06 (pass), C-07 (pass)</td><td>–</td></tr><tr><td class="nowrap">PCI DSS</td><td><strong>11.4.1</strong> Penetration testing methodology is defined and followed</td><td>C-01 (pass), C-02 (fail), C-03 (pass), C-04 (fail), C-05 (pass), C-06 (pass), C-07 (pass)</td><td>–</td></tr><tr><td class="nowrap">HIPAA</td><td><strong>164.308(a)(1)(ii)(B)</strong> Risk management (a risk identified by testing; reduction is not asserted)</td><td>–</td><td><a href="#F-01">F-01</a>, <a href="#F-02">F-02</a></td></tr><tr><td class="nowrap">HIPAA</td><td><strong>164.308(a)(8)</strong> Evaluation</td><td>C-01 (pass), C-02 (fail), C-03 (pass), C-04 (fail), C-05 (pass), C-06 (pass), C-07 (pass)</td><td>–</td></tr>
+  </tbody>
+</table>
+<ul><li>AICPA Trust Services Criteria (2017, revised points of focus 2022)</li><li>ISO/IEC 27001:2022 Annex A</li><li>PCI DSS v4.0.1</li><li>HIPAA Security Rule, 45 CFR 164</li></ul>
+
+<h2>Appendix</h2>
+<h3>Severity and difficulty ratings</h3>
+<table>
+  <thead><tr><th>Severity</th><th>CVSS v4.0</th><th>Meaning</th></tr></thead>
+  <tbody><tr><td><span class="sev sev-critical">Critical</span></td><td class="nowrap">9.0–10.0</td><td>Full compromise of the component or its data, reachable with little effort. Fix immediately.</td></tr><tr><td><span class="sev sev-high">High</span></td><td class="nowrap">7.0–8.9</td><td>Serious impact on confidentiality, integrity or availability under realistic conditions. Fix before the next release.</td></tr><tr><td><span class="sev sev-medium">Medium</span></td><td class="nowrap">4.0–6.9</td><td>Limited impact, or impact that depends on conditions an attacker cannot easily arrange. Plan a fix.</td></tr><tr><td><span class="sev sev-low">Low</span></td><td class="nowrap">0.1–3.9</td><td>Minor impact or hard to exploit; defense in depth. Fix when convenient.</td></tr></tbody>
+</table>
+<table>
+  <thead><tr><th>Difficulty</th><th>Meaning</th></tr></thead>
+  <tbody><tr><td>Low</td><td>Exploitable with public knowledge and no special position.</td></tr><tr><td>Medium</td><td>Needs specific conditions, knowledge of the system, or timing.</td></tr><tr><td>High</td><td>Needs a privileged position, significant resources, or rare conditions.</td></tr></tbody>
+</table>
+<h3>Tool results triaged out</h3>
+<p>Every tool result is either evidence for a finding or listed here with a reason.</p>
+<table>
+  <thead><tr><th>Result</th><th>Verdict</th><th>Reason</th></tr></thead>
+  <tbody>
+  <tr><td colspan="3">None</td></tr>
+  </tbody>
+</table>
+<h3>Tools and reference data</h3>
+<ul><li>manual source review 04d85a1</li>
+<li>CWE 5.0 (2026-10-28): weakness mappings are checked against MITRE's mapping guidance</li>
+<li>CVSS v4.0 scores are computed with FIRST's reference implementation</li></ul>
+<h3>Document control</h3>
+<table>
+  <thead><tr><th>Version</th><th>Date</th><th>Change</th></tr></thead>
+  <tbody><tr><td>1.0</td><td class="nowrap">2026-11-30</td><td>First issue</td></tr></tbody>
+</table>
+<h3>Inputs</h3>
+<p>The SHA-256 of each input file, so this report can be reproduced.</p>
+<ul><li><code>results.sarif</code>: <code>68251e2a18a820fded9a25ace595b4d1fe7617563108a86cd3bd194534e6fb44</code></li><li><code>engagement.json</code>: <code>d057adaeb7027b111d10463e801ad9860b068e6194323ecc29749bd4d1dc42c3</code></li><li><code>findings.json</code>: <code>836c39c106b2de6fcff5f557f1a37d8d98a1843aecd1a8818026128be8b58302</code></li></ul>
+<footer>Prepared by security-research maintainers. Public sample: open finding locations are redacted. The unredacted report stays with the code owners.</footer>
+</main>
+</body>
+</html>

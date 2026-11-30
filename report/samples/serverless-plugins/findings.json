@@ -1,0 +1,63 @@
+{
+  "findings": [
+    {
+      "id": "F-01",
+      "title": "Caching an authorized endpoint without a caller-specific cache key",
+      "cwe": "CWE-524",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N",
+        "rationale": "Exposure needs a deployment that turns caching on for an endpoint with an authorizer and leaves cacheKeyParameters empty (attack requirement present). An unauthenticated request can then be answered with another caller's cached response, a limited read of that caller's data."
+      },
+      "owasp": [
+        { "list": "Top 10:2025", "id": "A01", "name": "Broken Access Control" }
+      ],
+      "soc2": ["CC6.1"],
+      "description": "The caching plugin builds the API Gateway cache key only from the endpoint's cacheKeyParameters, which default to an empty list. It accepts caching on an endpoint that has an authorizer without warning that the cache key then ignores the caller.",
+      "impact": "A service that enables caching on a per-user endpoint and forgets the Authorization header as a key parameter serves one user's response to the next caller within the cache TTL.",
+      "remediation": {
+        "shortTerm": "Fail the deploy, or warn, when caching is enabled on an endpoint with an authorizer and no cache key parameter names the caller.",
+        "longTerm": "Add the Authorization header to the cache key by default for authorized endpoints, with an explicit opt-out for responses that are the same for every caller.",
+        "owner": "serverless plugin maintainers",
+        "targetDate": "2026-12-31"
+      },
+      "results": [
+        "manual-review/shared-cache-on-authorized-endpoint@packages/serverless-api-gateway-caching/[redacted]:0"
+      ],
+      "status": "open",
+      "difficulty": {
+        "level": "Low",
+        "basis": "Once a service is misconfigured this way, any caller who requests the endpoint within the TTL receives the cached response; no special tooling."
+      },
+      "exploitScenario": "A team enables caching on GET /me, which has a Cognito authorizer, and does not list a cache key parameter. User A calls it; user B calls it seconds later and receives user A's profile from the cache."
+    },
+    {
+      "id": "F-02",
+      "title": "Configuration strings interpolated into Fn::Sub without escaping",
+      "cwe": "CWE-1336",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:L/AC:L/AT:P/PR:H/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N",
+        "rationale": "Only someone who can edit the service's serverless.yml controls the input (local, high privilege), and a ${...} sequence in a bucket or bus name changes the generated policy resource. That is a limited integrity effect on the generated IAM policy."
+      },
+      "owasp": [{ "list": "Top 10:2025", "id": "A05", "name": "Injection" }],
+      "soc2": ["CC8.1"],
+      "description": "The IAM roles plugin builds policy resource ARNs by placing configuration values inside an Fn::Sub template. A value that contains ${...} is read by CloudFormation as a substitution, not as literal text.",
+      "impact": "A bucket or event-bus name with a ${...} sequence produces a policy for a different resource than the one written in the configuration. This is hardening: the person who controls the input can already edit the policy directly.",
+      "remediation": {
+        "shortTerm": "Escape ${ as ${! in configuration values before placing them in an Fn::Sub template.",
+        "longTerm": "Build ARNs with Fn::Join so configuration values are never parsed as templates.",
+        "owner": "serverless plugin maintainers",
+        "targetDate": "2026-12-31"
+      },
+      "results": [
+        "manual-review/unescaped-fn-sub-interpolation@packages/serverless-iam-roles-per-function/[redacted]:0"
+      ],
+      "status": "open",
+      "difficulty": {
+        "level": "High",
+        "basis": "Needs write access to the service's deployment configuration, which already allows editing the policy directly."
+      },
+      "exploitScenario": "A contributor sets a bucket name of reports-${AWS::AccountId}-x in serverless.yml. The generated policy grants access to a bucket whose name CloudFormation resolves, not the literal name reviewers read in the pull request."
+    }
+  ],
+  "triage": {}
+}

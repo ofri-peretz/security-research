@@ -1,0 +1,115 @@
+{
+  "title": "Security assessment: serverless framework plugins (sample, redacted)",
+  "client": "ofriperetz.dev serverless (internal, owner-authorized)",
+  "reportVersion": "1.0",
+  "target": { "name": "serverless plugin packages", "version": "04d85a1" },
+  "boundary": "Source of three packages at commit 04d85a1: serverless-api-gateway-caching, serverless-iam-roles-per-function and serverless-devkit (1.0.1 each).",
+  "type": "Point in time",
+  "period": { "start": "2026-11-30", "end": "2026-11-30" },
+  "tester": {
+    "name": "security-research maintainers",
+    "independence": "Not independent: the owner's team wrote the code. This sample shows the report format on a real assessment of our own app; a client engagement would use a tester independent of the code's authors."
+  },
+  "methodology": "Static manual review of the TypeScript sources against the areas in the coverage table: generated IAM policies, role mapping, cache keys and invalidation, configuration input handling, secrets and dependencies. Our ESLint security preset lints JavaScript only, so it was not run on these TypeScript sources.",
+  "limitations": "Static review only. No plugin was deployed and no AWS account was touched, so findings describe what the generated CloudFormation would do, not observed behavior.",
+  "outOfScope": "The other packages and apps in the repository, the Serverless Framework itself, AWS services, and deployed stacks.",
+  "summary": "Two open findings, one medium and one low, and no vulnerability exploitable in the plugins as shipped without a service misconfiguring them. The caching plugin lets a service cache an authorized endpoint without a caller-specific cache key and does not warn (F-01). The IAM roles plugin places configuration strings inside Fn::Sub templates without escaping (F-02), which matters only to someone who can already edit the deployment configuration. Exact source locations of open findings are redacted in this public sample.",
+  "standards": [
+    {
+      "name": "CVSS",
+      "edition": "v4.0",
+      "url": "https://www.first.org/cvss/v4-0/",
+      "use": "Severity, scored with FIRST's reference implementation"
+    },
+    {
+      "name": "OWASP Top 10",
+      "edition": "2025",
+      "url": "https://top10.owasp.org/2025",
+      "use": "Risk category"
+    },
+    {
+      "name": "SOC 2 Trust Services Criteria",
+      "edition": "2017, revised points of focus 2022",
+      "url": "https://www.aicpa-cima.com/resources/article/2017-trust-services-criteria-with-revised-points-of-focus-2022",
+      "use": "Criteria this evidence supports (tester's mapping)"
+    }
+  ],
+  "tools": [{ "name": "manual source review", "version": "04d85a1" }],
+  "issueDate": "2026-11-30",
+  "confidentiality": "Public sample: open finding locations are redacted. The unredacted report stays with the code owners.",
+  "rulesOfEngagement": "Authorized by the code owner for a static review of a read-only export of the repository. No deployment, account or network was tested.",
+  "levelOfEffort": "One tester, half a working day.",
+  "strategicRecommendations": [
+    "Make unsafe configuration fail the deploy rather than pass silently (F-01).",
+    "Never let configuration text be parsed as a template or expression (F-02)."
+  ],
+  "positiveObservations": [
+    "Generated IAM statements are scoped to the resources each function names, with no wildcard actions by default.",
+    "Cache invalidation requires authorization by default.",
+    "No package has an install script, and no secret is read or written by the plugins."
+  ],
+  "timeline": [
+    { "date": "2026-11-30", "event": "Read-only export of the target commit" },
+    {
+      "date": "2026-11-30",
+      "event": "Static manual review of the three packages"
+    },
+    { "date": "2026-11-30", "event": "Report version 1.0 issued" }
+  ],
+  "revisions": [
+    { "version": "1.0", "date": "2026-11-30", "change": "First issue" }
+  ],
+  "coverage": [
+    {
+      "id": "C-01",
+      "ref": "CWE-269",
+      "test": "Generated IAM policies grant only the actions and resources each function names",
+      "result": "pass"
+    },
+    {
+      "id": "C-02",
+      "ref": "CWE-1336",
+      "test": "Configuration values placed into CloudFormation intrinsic functions",
+      "result": "fail",
+      "findings": ["F-02"]
+    },
+    {
+      "id": "C-03",
+      "ref": "CWE-694",
+      "test": "Role names and role-to-function mapping (custom role names are not checked for duplicates; a collision fails the deploy, so no security impact)",
+      "result": "pass"
+    },
+    {
+      "id": "C-04",
+      "ref": "CWE-524",
+      "test": "API Gateway cache keys on authorized endpoints",
+      "result": "fail",
+      "findings": ["F-01"]
+    },
+    {
+      "id": "C-05",
+      "ref": "CWE-862",
+      "test": "Cache invalidation requires authorization",
+      "result": "pass"
+    },
+    {
+      "id": "C-06",
+      "ref": "CWE-798",
+      "test": "Secrets in source, defaults or generated templates",
+      "result": "pass"
+    },
+    {
+      "id": "C-07",
+      "ref": "CWE-1357",
+      "test": "Dependencies and install scripts",
+      "result": "pass"
+    },
+    {
+      "id": "C-08",
+      "ref": "Deployment",
+      "test": "Behavior of deployed stacks",
+      "result": "out-of-scope",
+      "reason": "Static review only; no stack was deployed for this engagement."
+    }
+  ]
+}

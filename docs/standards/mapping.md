@@ -8,7 +8,7 @@ CVSS is NVD's score for each CVE we claim a rule catches, fetched 2026-11-29.
 A rule's own CVSS is its default severity, not a CVE score.
 `npm run reconcile` re-fetches all of it weekly and files an issue wherever our claims disagree.
 
-- 111 CWEs have at least one rule.
+- 112 CWEs have at least one rule.
 - 18 of 25 CWE Top 25 entries have a rule.
 - 82 CVE claims.
 
@@ -100,7 +100,7 @@ A rule's own CVSS is its default severity, not a CVE score.
 | CWE-613 | DEPRECATED: Insufficient Session Expiration | A07:2025, A07:2021 | - | `jwt-security/require-expiration` (5.4) | - |
 | CWE-614 | Sensitive Cookie in HTTPS Session Without 'Secure' Attribute | A02:2025, A05:2021 | - | `browser-security/require-cookie-secure-attrs` (6.5)<br>`express-security/no-insecure-cookie-options` (5.3) | - |
 | CWE-636 | Not Failing Securely | A10:2025 | - | `secure-coding/no-fail-open-auth` (8.1) | - |
-| CWE-639 | Authorization Bypass Through User-Controlled Key | A01:2025, A01:2021 | yes | `express-security/no-idor-resource-access` (7.5) | - |
+| CWE-639 | Authorization Bypass Through User-Controlled Key | A01:2025, A01:2021 | yes | `express-security/no-idor-resource-access` (7.5)<br>`node-security/require-ws-message-authorization` (8.1) | - |
 | CWE-640 | Weak Password Recovery Mechanism for Forgotten Password | A07:2025, A07:2021 | - | `express-security/no-host-header-in-links` (8.1)<br>`secure-coding/no-weak-password-recovery` | - |
 | CWE-643 | Improper Neutralization of Data within XPath Expressions | A05:2025, A03:2021 | - | `secure-coding/no-xpath-injection` | - |
 | CWE-662 | Improper Synchronization | - | - | `postgresql-security/no-transaction-on-pool` | - |
@@ -140,6 +140,7 @@ A rule's own CVSS is its default severity, not a CVE score.
 | CWE-1287 | Improper Validation of Specified Type of Input | A05:2025, A03:2021 | - | `secure-coding/no-improper-type-validation` | - |
 | CWE-1321 | Improperly Controlled Modification of Object Prototype Attributes | A08:2025, A08:2021 | - | **gap** | CVE-2018-3721 (6.5 (v3.1), gap)<br>CVE-2019-10744 (9.1 (v3.1), gap)<br>CVE-2019-10744 (9.1 (v3.1), gap)<br>CVE-2021-44906 (9.8 (v3.1), gap)<br>CVE-2022-24999 (7.5 (v3.1), gap)<br>CVE-2023-26136 (9.8 (v3.1), partial)<br>CVE-2023-26136 (9.8 (v3.1), gap)<br>CVE-2024-21505 (7.5 (v3.1), true)<br>CVE-2024-21505 (7.5 (v3.1), true)<br>CVE-2024-21512 (8.2 (v3.1), true) |
 | CWE-1333 | Inefficient Regular Expression Complexity | - | - | `express-security/no-express-unsafe-regex-route` (7.5) | CVE-2023-26115 (7.5 (v3.1), gap) |
+| CWE-1385 | Missing Origin Validation in WebSockets | A07:2025, A07:2021 | - | `node-security/no-unanchored-ws-origin-check` (8.1) | - |
 | CWE-1427 | Improper Neutralization of Input Used for LLM Prompting | A05:2025, A03:2021 | - | `anthropic-security/no-untrusted-content-in-prompt` (8.1)<br>`gemini-security/no-untrusted-content-in-prompt` (8.1)<br>`mcp-sdk-security/no-tool-description-injection` (8.6)<br>`mcp-sdk-security/no-untrusted-tool-metadata-in-prompt` (8.6)<br>`openai-security/no-untrusted-content-in-prompt` (8.1) | - |
 
 ## Sources
@@ -157,7 +158,7 @@ A rule's own CVSS is its default severity, not a CVE score.
 - `eslint-plugin-mongodb-security` 10.1.5
 - `eslint-plugin-mysql-security` 2.0.5
 - `eslint-plugin-nestjs-security` 4.3.3
-- `eslint-plugin-node-security` 6.3.10
+- `eslint-plugin-node-security` 6.4.0
 - `eslint-plugin-openai-security` 2.0.5
 - `eslint-plugin-postgresql-security` 3.0.8
 - `eslint-plugin-prisma-security` 2.0.5

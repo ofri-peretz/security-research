@@ -6,43 +6,46 @@ in the eslint monorepo. When a fix ships, `scripts/lab-lint.mjs` fails until the
 entry in `scripts/lab-expectations.json` is removed, and the inline suppressions named below
 can go.
 
-Versions: `node-security@6.3.2`, `secure-coding@6.5.1`, `mcp-sdk-security@2.1.5` (strict).
+Versions: `node-security@6.3.10`, `secure-coding@6.5.9`, `mcp-sdk-security@2.1.6`, `grpc-security@1.0.0` (strict).
+`mcp-sdk-security/no-unchecked-authorization-url` ships in the next `mcp-sdk-security` minor.
 
 ## Recall gaps: lab root causes with no rule
 
-| Lab    | Root cause                                                        | CWE      |
-| ------ | ----------------------------------------------------------------- | -------- |
-| grpc-1 | Identity taken from client-settable gRPC metadata (`x-*-user`)    | CWE-290  |
-| grpc-2 | gRPC reflection registered on a public listener                   | CWE-306  |
-| ws-1   | No per-message membership check in a `ws` message handler         | CWE-639  |
-| ws-2   | Origin header used as authentication; allowlist regex without `$` | CWE-1385 |
+grpc-1 and grpc-2 are caught by `grpc-security/no-identity-from-metadata` and
+`grpc-security/no-unguarded-reflection` (1.0.0).
+
+| Lab  | Root cause                                                        | CWE      |
+| ---- | ----------------------------------------------------------------- | -------- |
+| ws-1 | No per-message membership check in a `ws` message handler         | CWE-639  |
+| ws-2 | Origin header used as authentication; allowlist regex without `$` | CWE-1385 |
 
 ## Real-world recall: known CVEs our plugins miss
 
 Found by `npm run hunt` on published packages with a public, fixed advisory. These are
 the most valuable gaps, because each is a real bug that shipped.
 
-| Package             | Advisory      | Root cause                                                                                                                                                                                                 | What fired at the sink               |
-| ------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| `mcp-remote@0.1.15` | CVE-2025-6514 | The OAuth `authorization_endpoint` from a remote MCP server reaches the `open` package (`open(sanitizeUrl(authorizationUrl))`, bundled `dist/chunk-*.js:13835`), which launches it through the OS (CWE-78) | Nothing, under recommended or strict |
+| Package                         | Advisory                       | Root cause                                                                                                                                                               | What fires at the sink                                                                                                             |
+| ------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `mcp-remote@0.1.14` and earlier | CVE-2025-6514                  | The OAuth `authorization_endpoint` from a remote MCP server reaches the `open` package as `open(authorizationUrl.toString())`, which launches it through the OS (CWE-78) | `mcp-sdk-security/no-unchecked-authorization-url` (ofri-peretz/eslint, next minor)                                                 |
+| `mcp-remote@0.1.15`             | CVE-2025-6514 (incomplete fix) | `open(sanitizeUrl(authorizationUrl))`: the sanitizer leaves the userinfo unencoded                                                                                       | Nothing. The rule abstains on an opaque sanitizer, since how complete it is can't be judged structurally. Fixed upstream in 0.1.16 |
 
-Suggested rule (mcp-sdk-security or node-security): a URL from a network response or remote
-metadata passed to `open` / `child_process` / `shell.openExternal` without a scheme
-allowlist (`https:` only).
+`no-unchecked-authorization-url` follows the URL `redirectToAuthorization` receives into
+`open` / `child_process` / `shell.openExternal` and reports it unless a scheme allowlist
+(`url.protocol` compared, `ALLOWED.has(url.protocol)`, `startsWith('https://')`, or a regex
+test) appears in the method.
 
 ## Rules worth adding (from the AI/MCP assessment research)
 
 Each catches something static analysis can see. See [standards/ai-mcp-assessment.md](standards/ai-mcp-assessment.md).
 
-| Candidate rule                                                          | CWE                    | Why                                                     |
-| ----------------------------------------------------------------------- | ---------------------- | ------------------------------------------------------- |
-| URL from server metadata opened without a scheme allowlist              | CWE-78, CWE-20         | The CVE-2025-6514 pattern, missed by every current rule |
-| Outbound fetch of a metadata- or tool-supplied URL without an allowlist | CWE-918                | SSRF through MCP discovery and tools                    |
-| Model output reaching `eval` / `innerHTML` / raw SQL                    | CWE-94, CWE-79, CWE-89 | LLM05                                                   |
-| Tool description built from untrusted data                              | CWE-1427               | Tool poisoning at the source                            |
-| Webhook signature compared with `===`                                   | CWE-208                | Timing-unsafe verification                              |
-| Request body spread into a model create/update                          | CWE-915                | Mass assignment (API3)                                  |
-| Wildcard OAuth scopes in MCP config                                     | CWE-250                | MCP02                                                   |
+| Candidate rule                                                          | CWE                    | Why                                  |
+| ----------------------------------------------------------------------- | ---------------------- | ------------------------------------ |
+| Outbound fetch of a metadata- or tool-supplied URL without an allowlist | CWE-918                | SSRF through MCP discovery and tools |
+| Model output reaching `eval` / `innerHTML` / raw SQL                    | CWE-94, CWE-79, CWE-89 | LLM05                                |
+| Tool description built from untrusted data                              | CWE-1427               | Tool poisoning at the source         |
+| Webhook signature compared with `===`                                   | CWE-208                | Timing-unsafe verification           |
+| Request body spread into a model create/update                          | CWE-915                | Mass assignment (API3)               |
+| Wildcard OAuth scopes in MCP config                                     | CWE-250                | MCP02                                |
 
 ## Precision in the default config
 

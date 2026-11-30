@@ -21,11 +21,11 @@ const repoOf = (pkg) => {
   return /github\.com[/:]([^/]+\/[^/.]+)/.exec(url ?? '')?.[1] ?? SELF_REPO;
 };
 
-// Every rule of every installed Interlace security plugin (devDependencies in package.json).
+// Every rule of every installed Interlace security plugin. The plugins `sr scan` needs at
+// runtime are dependencies, the rest devDependencies; both count.
 export async function loadRules() {
-  const names = Object.keys(
-    readJson(path.join(ROOT, 'package.json')).devDependencies,
-  )
+  const pkg = readJson(path.join(ROOT, 'package.json'));
+  const names = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies })
     .filter((n) => PLUGIN.test(n))
     .sort();
   const plugins = {};

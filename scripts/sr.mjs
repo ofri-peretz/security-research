@@ -4,6 +4,7 @@
 // machine (report, publish) print a dry run unless given --send / --pr.
 //
 //   node scripts/sr.mjs hunt <npm-package>[@version] [--strict]
+//   sr scan <dir> [--preset mcp-server] [--strict] [--out <dir>] [--engagement e.json --findings f.json]
 //   node scripts/sr.mjs finding new <owner/repo> <npm-package> "<title>"
 //   node scripts/sr.mjs finding list
 //   node scripts/sr.mjs report <SR-id> [--send]
@@ -12,18 +13,11 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { parseArgs } from 'node:util';
 import { ESLint } from 'eslint';
-import nodeSecurity from 'eslint-plugin-node-security';
-import secureCoding from 'eslint-plugin-secure-coding';
-import mcpSdkSecurity from 'eslint-plugin-mcp-sdk-security';
-import { eslintToSarifRun } from '../report/sarif.mjs';
+import { eslintToSarifRun, resultKey } from '../report/sarif.mjs';
+import { PLUGINS, PRESETS } from '../presets/mcp-server.mjs';
 import * as F from './lib/findings.mjs';
-
-const PLUGINS = {
-  'eslint-plugin-node-security': nodeSecurity,
-  'eslint-plugin-secure-coding': secureCoding,
-  'eslint-plugin-mcp-sdk-security': mcpSdkSecurity,
-};
 const [cmd, ...rest] = process.argv.slice(2);
 const flags = new Set(rest.filter((a) => a.startsWith('--')));
 const args = rest.filter((a) => !a.startsWith('--'));
@@ -69,39 +63,11 @@ const commands = {
 
     // recommended by default: strict is 10x noisier on third-party code (371 vs 34 hits on mcp-remote@0.1.15).
     const level = flags.has('--strict') ? 'strict' : 'recommended';
-    const flat = (c) => (Array.isArray(c) ? c : [c]);
-    const eslint = new ESLint({
-      cwd: src,
-      overrideConfigFile: true,
-      overrideConfig: [
-        {
-          files: ['**/*.js', '**/*.mjs'],
-          languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },
-        },
-        {
-          files: ['**/*.cjs'],
-          languageOptions: { ecmaVersion: 'latest', sourceType: 'commonjs' },
-        },
-        ...Object.values(PLUGINS).flatMap((p) => flat(p.configs[level])),
-      ],
-    });
-    const files = sourceFiles(src);
-    const results = await eslint.lintFiles(files);
-    const versions = Object.keys(PLUGINS)
-      .map(
-        (p) =>
-          `${p}@${JSON.parse(fs.readFileSync(path.join(F.REPO, 'node_modules', p, 'package.json'), 'utf8')).version}`,
-      )
-      .join(' ');
-    const sarif = {
-      version: '2.1.0',
-      runs: [
-        eslintToSarifRun(results, {
-          root: src,
-          version: `${versions} (${level})`,
-        }),
-      ],
-    };
+    const { files, results, sarif } = await lintToSarif(
+      src,
+      'mcp-server',
+      level,
+    );
     fs.writeFileSync(
       path.join(dir, 'results.sarif'),
       JSON.stringify(sarif, null, 2),
@@ -136,6 +102,72 @@ const commands = {
     console.log(`\nSARIF: ${path.join(dir, 'results.sarif')}`);
     console.log(
       'Triage by reading the code at each hit. Confirm a real issue locally before opening a finding.',
+    );
+  },
+
+  // Lints a directory with a stack preset and writes results.sarif. Given a triaged findings.json
+  // and an engagement.json, it also builds the report (report/cli.mjs, which validates first).
+  // Without them it writes findings.draft.json: every result keyed for triage, to fill in.
+  async scan() {
+    const { values: o, positionals } = parseArgs({
+      args: rest,
+      allowPositionals: true,
+      options: {
+        preset: { type: 'string', default: 'mcp-server' },
+        strict: { type: 'boolean' },
+        out: { type: 'string', default: 'sr-scan' },
+        engagement: { type: 'string' },
+        findings: { type: 'string' },
+      },
+    });
+    const target = path.resolve(
+      positionals[0] ?? fail('usage: scan <dir> [--preset mcp-server] ...'),
+    );
+    if (!PRESETS[o.preset])
+      fail(`unknown preset ${o.preset}; one of: ${Object.keys(PRESETS)}`);
+    if (!!o.engagement !== !!o.findings)
+      fail('--engagement and --findings go together');
+    const out = path.resolve(o.out);
+    fs.mkdirSync(out, { recursive: true });
+    const level = o.strict ? 'strict' : 'recommended';
+    const { files, sarif } = await lintToSarif(target, o.preset, level);
+    const sarifPath = path.join(out, 'results.sarif');
+    fs.writeFileSync(sarifPath, JSON.stringify(sarif, null, 2) + '\n');
+    const [run] = sarif.runs;
+    console.log(
+      `scan (${o.preset}, ${level}): ${files.length} files, ${run.results.length} results → ${sarifPath}`,
+    );
+    if (o.findings) {
+      execFileSync(
+        process.execPath,
+        [
+          path.join(F.REPO, 'report', 'cli.mjs'),
+          '--sarif',
+          sarifPath,
+          '--engagement',
+          path.resolve(o.engagement),
+          '--findings',
+          path.resolve(o.findings),
+          '--out',
+          path.join(out, 'report.html'),
+        ],
+        { stdio: 'inherit' },
+      );
+      return;
+    }
+    const triage = Object.fromEntries(
+      run.results.map((r) => [
+        resultKey(run, r),
+        { verdict: '', reason: '', rule: r.ruleId, message: r.message.text },
+      ]),
+    );
+    const draft = path.join(out, 'findings.draft.json');
+    fs.writeFileSync(
+      draft,
+      JSON.stringify({ findings: [], triage }, null, 2) + '\n',
+    );
+    console.log(
+      `Triage each result in ${draft}: move true positives into findings[], give the rest a verdict, then re-run with --engagement and --findings.`,
     );
   },
 
@@ -278,6 +310,42 @@ const commands = {
  * builds are skipped.
  * ponytail: "minified" means an average line over 300 chars; files over 5 MB are skipped outright.
  */
+async function lintToSarif(src, preset, level) {
+  const eslint = new ESLint({
+    cwd: src,
+    overrideConfigFile: true,
+    overrideConfig: PRESETS[preset](level),
+  });
+  const files = sourceFiles(src);
+  const results = await eslint.lintFiles(files);
+  const versions = Object.keys(PLUGINS)
+    .map((p) => `${p}@${installedVersion(p)}`)
+    .join(' ');
+  const sarif = {
+    version: '2.1.0',
+    runs: [
+      eslintToSarifRun(results, {
+        root: src,
+        version: `${versions} (${preset}, ${level})`,
+      }),
+    ],
+  };
+  return { files, results, sarif };
+}
+
+// Walks up from the package's entry file, so it works under npx too, where dependencies sit
+// beside this package rather than inside it.
+function installedVersion(name) {
+  let dir = path.dirname(new URL(import.meta.resolve(name)).pathname);
+  for (; dir !== path.dirname(dir); dir = path.dirname(dir)) {
+    const f = path.join(dir, 'package.json');
+    if (!fs.existsSync(f)) continue;
+    const pkg = JSON.parse(fs.readFileSync(f, 'utf8'));
+    if (pkg.name === name) return pkg.version;
+  }
+  return '?';
+}
+
 function sourceFiles(dir) {
   return fs
     .readdirSync(dir, { recursive: true })

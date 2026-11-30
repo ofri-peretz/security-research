@@ -35,12 +35,12 @@ done when the check in its last column passes.
 
 A bug we find by hand and no rule catches is a gap in the product. The loop closes it.
 
-| Item                                                                    | Source                                                             | Done when                                                                              |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| Each lab root cause with no rule gets one (`ws-1`, `ws-2` today)        | [plugin backlog](plugin-backlog.md)                                | `npm run lab-lint` passes with that entry removed from `scripts/lab-expectations.json` |
-| Each known CVE our plugins miss on a published package gets a rule      | [plugin backlog](plugin-backlog.md)                                | `npm run hunt` on that version reports it                                              |
-| A disclosed finding opens a rule issue in the eslint repo automatically | `npm run publish-advisory`                                         | Publishing an advisory files the issue, and a test proves it                           |
-| Rule CWE, CVSS and CVE claims stay checked against MITRE and NVD        | [standards reconciler](intents/2026-11-29-standards-reconciler.md) | The weekly `standards-reconcile` workflow is green                                     |
+| Item                                                                                   | Source                                                             | Done when                                                                              |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| Each lab root cause with no rule gets one (`ws-1`, `ws-2` done in node-security 6.4.0) | [plugin backlog](plugin-backlog.md)                                | `npm run lab-lint` passes with that entry removed from `scripts/lab-expectations.json` |
+| Each known CVE our plugins miss on a published package gets a rule                     | [plugin backlog](plugin-backlog.md)                                | `npm run hunt` on that version reports it                                              |
+| A disclosed finding opens a rule issue in the eslint repo automatically                | `npm run publish-advisory`                                         | Publishing an advisory files the issue, and a test proves it                           |
+| Rule CWE, CVSS and CVE claims stay checked against MITRE and NVD                       | [standards reconciler](intents/2026-11-29-standards-reconciler.md) | The weekly `standards-reconcile` workflow is green                                     |
 
 ## 5. Dogfooding our own packages here
 

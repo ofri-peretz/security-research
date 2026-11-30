@@ -8,6 +8,7 @@ until they reach that point.
 | Project                                                                 | Advisory                                                                                          | Severity | Fixed in | Credit                                  |
 | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | -------- | -------- | --------------------------------------- |
 | [walinejs/waline](https://github.com/walinejs/waline) (`@waline/admin`) | [GHSA-5wr5-pp2m-hmvg](https://github.com/walinejs/waline/security/advisories/GHSA-5wr5-pp2m-hmvg) | High     | 0.36.2   | Reporter (independent duplicate report) |
+| [requarks/wiki](https://github.com/requarks/wiki) (Wiki.js)             | [GHSA-fc5w-88r3-f59w](https://github.com/requarks/wiki/security/advisories/GHSA-fc5w-88r3-f59w)   | Medium   | 3.7.0    | Reporter                                |
 
 ## Security fixes merged upstream
 

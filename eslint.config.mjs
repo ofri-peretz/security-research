@@ -15,6 +15,7 @@ export default [
       'protocol-ctf/challenges/**',
       'protocol-ctf/solutions/**',
       'report/vendor/**',
+      '.claude/hooks/**',
     ],
   },
   {

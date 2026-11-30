@@ -58,12 +58,12 @@ the packages from the other repos:
 
 The same checks we run in an assessment, shipped so any team runs them in its own CI.
 
-| Item                                                                                                                | Done when                                                        |
-| ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Stack presets: one config per stack (Next.js + Prisma, NestJS + TypeORM, an MCP server) composing the right plugins | Each preset lints its lab with zero false positives              |
-| `npx` scan: lint a repo with the matching preset and write SARIF plus the findings report                           | Runs on a lab and the output passes `report/validate.mjs`        |
-| A GitHub Action that uploads that SARIF to code scanning                                                            | A lab repo shows alerts in its Security tab                      |
-| The findings report generator usable on its own, from that scan's SARIF                                             | `npx` on a lab writes a report that passes `report/validate.mjs` |
+| Item                                                                                                                | Done when                                                        | Status                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stack presets: one config per stack (Next.js + Prisma, NestJS + TypeORM, an MCP server) composing the right plugins | Each preset lints its lab with zero false positives              | MCP server done ([`presets/mcp-server.mjs`](../presets/mcp-server.mjs), tested on the ai-1 lab). Next.js + Prisma and NestJS + TypeORM to do |
+| `npx` scan: lint a repo with the matching preset and write SARIF plus the findings report                           | Runs on a lab and the output passes `report/validate.mjs`        | Done: `sr scan` ([`scripts/scan.test.mjs`](../scripts/scan.test.mjs))                                                                        |
+| A GitHub Action that uploads that SARIF to code scanning                                                            | A lab repo shows alerts in its Security tab                      | To do                                                                                                                                        |
+| The findings report generator usable on its own, from that scan's SARIF                                             | `npx` on a lab writes a report that passes `report/validate.mjs` | To do                                                                                                                                        |
 
 ## Deferred
 

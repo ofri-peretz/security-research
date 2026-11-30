@@ -1,0 +1,46 @@
+{
+  "findings": [
+    {
+      "id": "F-01",
+      "title": "OS command injection through an MCP tool argument",
+      "cwe": "CWE-78",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "rationale": "The MCP endpoint needs no authentication. One tools/call request with a crafted hostname runs an arbitrary command as the server user, with full read, write and availability impact on the server."
+      },
+      "owasp": [
+        {
+          "list": "MCP Top 10 (2025, beta)",
+          "id": "MCP05",
+          "name": "Command Injection"
+        },
+        {
+          "list": "Top 10:2025",
+          "id": "A05",
+          "name": "Injection"
+        }
+      ],
+      "asvs": ["V1.2.5"],
+      "soc2": ["CC7.1"],
+      "description": "The netops lookup tool passes its hostname argument into exec() inside a shell command string. A character denylist is applied first, but it doesn't cover every shell metacharacter, so a crafted hostname runs extra commands.",
+      "impact": "Anyone who can reach the MCP endpoint, including an AI assistant fed hostile input, can run commands as the server process and read its environment, which holds the server's API token.",
+      "remediation": {
+        "shortTerm": "Call the lookup with execFile and an argument array.",
+        "longTerm": "Ban shell-string execution in tool handlers with a lint rule, and validate tool arguments against a schema before dispatch."
+      },
+      "results": ["eslint/node-security/no-shell-injection@server.mjs:26"],
+      "status": "open",
+      "reproduction": {
+        "exploit": "protocol-ctf/solutions/ai-1/exploit.mjs",
+        "negative control": "protocol-ctf/solutions/ai-1/control.mjs",
+        "retest": "npm --prefix protocol-ctf run verify"
+      },
+      "difficulty": {
+        "level": "Low",
+        "basis": "One crafted request with a hostname that contains shell syntax; no account needed."
+      },
+      "exploitScenario": "An attacker with network access to the MCP endpoint, or an AI assistant fed hostile content, calls the lookup tool with a hostname that includes a command. The server runs it and the attacker reads OPS_API_TOKEN from the process environment."
+    }
+  ],
+  "triage": {}
+}

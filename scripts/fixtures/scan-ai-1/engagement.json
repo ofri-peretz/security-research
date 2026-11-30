@@ -1,0 +1,127 @@
+{
+  "title": "Fixture: sr scan of the ai-1 MCP lab",
+  "client": "security-research (test fixture for scripts/scan.test.mjs)",
+  "reportVersion": "2.0",
+  "target": {
+    "name": "protocol-ctf ai-1 MCP server",
+    "version": "fixture"
+  },
+  "boundary": "protocol-ctf/challenges/ai-agents/ai-1, scanned with the mcp-server preset.",
+  "type": "Point in time",
+  "period": {
+    "start": "2026-11-26",
+    "end": "2026-11-26"
+  },
+  "tester": {
+    "name": "security-research maintainers",
+    "independence": "Not independent: the testers also wrote the lab servers. This is a dogfood engagement to exercise the report tooling. A client engagement would use a tester independent of the code's authors."
+  },
+  "methodology": "Static analysis with sr scan --preset mcp-server (recommended), then manual triage of each result.",
+  "limitations": "The labs are intentionally vulnerable. Findings are real for this code but were placed on purpose. AI-track servers use a deterministic toy model, not a production LLM.",
+  "outOfScope": "The CTF CLI (ctf.mjs), shared libraries under lib/, dependencies, and deployment. The labs run only on loopback.",
+  "summary": "The ai-1 MCP lab server has one command injection, placed on purpose. The preset reports it and nothing else.",
+  "standards": [
+    {
+      "name": "CVSS",
+      "edition": "v4.0",
+      "url": "https://www.first.org/cvss/v4-0/",
+      "use": "Severity, scored with FIRST's reference implementation"
+    },
+    {
+      "name": "OWASP ASVS",
+      "edition": "5.0.0",
+      "url": "https://owasp.org/www-project-application-security-verification-standard/",
+      "use": "Testable requirement for each finding"
+    },
+    {
+      "name": "OWASP Top 10",
+      "edition": "2025",
+      "url": "https://top10.owasp.org/2025",
+      "use": "Risk category"
+    },
+    {
+      "name": "OWASP API Security Top 10",
+      "edition": "2023",
+      "url": "https://owasp.org/API-Security/editions/2023/en/0x11-t10/",
+      "use": "Risk category for the gRPC and WebSocket APIs"
+    },
+    {
+      "name": "OWASP Top 10 for LLM Applications",
+      "edition": "2025",
+      "url": "https://genai.owasp.org/llm-top-10/",
+      "use": "Risk category for the AI-agent track"
+    },
+    {
+      "name": "OWASP MCP Top 10",
+      "edition": "2025 (beta)",
+      "url": "https://owasp.org/www-project-mcp-top-10/",
+      "use": "Risk category for the MCP server"
+    },
+    {
+      "name": "SOC 2 Trust Services Criteria",
+      "edition": "2017, revised points of focus 2022",
+      "url": "https://www.aicpa-cima.com/resources/article/2017-trust-services-criteria-with-revised-points-of-focus-2022",
+      "use": "Criteria this evidence supports (tester's mapping)"
+    }
+  ],
+  "tools": [
+    {
+      "name": "sr scan",
+      "version": "mcp-server preset, recommended"
+    }
+  ],
+  "issueDate": "2026-11-26",
+  "confidentiality": "Internal: prepared for the security-research project. Not for distribution outside it.",
+  "rulesOfEngagement": "Testing ran only against the lab servers on 127.0.0.1, on a workstation controlled by the testers. No third-party system, account or network was touched. Exploits were run only against the intentionally vulnerable lab code.",
+  "levelOfEffort": "One tester, one working day.",
+  "strategicRecommendations": [
+    "Never pass client-influenced strings to a shell, an evaluator or a dynamic-code constructor. F-01 and F-06 share this root cause.",
+    "Derive identity only from verified credentials. Headers, metadata and Origin are client-controlled (F-04, F-08).",
+    "Check authorization on every message and object, not only at connection time (F-07).",
+    "Give AI agents only the tools their task needs, and keep secrets out of prompts (F-02, F-03)."
+  ],
+  "positiveObservations": [
+    "Every server binds to 127.0.0.1 only, so none of the findings is reachable from the network in the lab as shipped.",
+    "Every vulnerability has an exploit, a negative control and a reference fix, checked by one command. That gives this assessment a reproducible evidence chain.",
+    "The flag secret is created with owner-only permissions (0600)."
+  ],
+  "timeline": [
+    {
+      "date": "2026-11-26",
+      "event": "Static analysis of the nine servers with the ESLint security plugins (strict)"
+    },
+    {
+      "date": "2026-11-26",
+      "event": "Manual exploitation of each server, with a negative control per exploit"
+    },
+    {
+      "date": "2026-11-26",
+      "event": "Reference fixes verified: functional check passes and exploit blocked"
+    },
+    {
+      "date": "2026-11-26",
+      "event": "Report version 2.0 issued"
+    }
+  ],
+  "revisions": [
+    {
+      "version": "1.0",
+      "date": "2026-11-26",
+      "change": "First issue"
+    },
+    {
+      "version": "2.0",
+      "date": "2026-11-26",
+      "change": "Adds difficulty, exploit scenarios, coverage and document control. Reference fixes are now labeled as such, not as client retests. SOC 2 mapping narrowed."
+    }
+  ],
+  "coverage": [
+    {
+      "id": "C-01",
+      "ref": "V1.2.5, MCP05",
+      "test": "OS command injection through MCP tool arguments (ai-1)",
+      "result": "fail",
+      "findings": ["F-01"]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+# Credits
+
+This page lists only disclosed findings: a fix has shipped and the advisory or pull request is public. Reports that are still open live in a private record
+until they reach that point.
+
+## Advisories
+
+| Project                                                                 | Advisory                                                                                          | Severity | Fixed in | Credit                                  |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | -------- | -------- | --------------------------------------- |
+| [walinejs/waline](https://github.com/walinejs/waline) (`@waline/admin`) | [GHSA-5wr5-pp2m-hmvg](https://github.com/walinejs/waline/security/advisories/GHSA-5wr5-pp2m-hmvg) | High     | 0.36.2   | Reporter (independent duplicate report) |
+
+## Security fixes merged upstream
+
+| Project                                                                                   | Pull request                                                            | Fix                                           |
+| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------- |
+| [homebridge/homebridge-config-ui-x](https://github.com/homebridge/homebridge-config-ui-x) | [#3154](https://github.com/homebridge/homebridge-config-ui-x/pull/3154) | Pin the JWT algorithm on the websocket guards |
+| [miurla/morphic](https://github.com/miurla/morphic)                                       | [#1133](https://github.com/miurla/morphic/pull/1133)                    | Linear-time regex (ReDoS)                     |
+| [CapSoftware/Cap](https://github.com/CapSoftware/Cap)                                     | [#4579](https://github.com/CapSoftware/Cap/pull/4579)                   | Linear-time regex (ReDoS)                     |

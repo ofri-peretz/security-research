@@ -3,7 +3,8 @@
 // Intent: docs/intents/2026-11-26-hunting-pipeline.md. Commands that reach outside this
 // machine (report, publish) print a dry run unless given --send / --pr.
 //
-//   node scripts/sr.mjs hunt <npm-package>[@version] [--strict]
+//   node scripts/sr.mjs hunt <npm-package>[@version] [--strict] | --queue
+//   sr targets | triage | draft | send | mark-sent | reconcile | stats   (the hunt factory, lib/factory.mjs)
 //   sr scan <dir> [--preset mcp-server] [--strict] [--out <dir> | --report <dir>] [--engagement e.json --findings f.json]
 //   node scripts/sr.mjs finding new <owner/repo> <npm-package> "<title>"
 //   node scripts/sr.mjs finding list
@@ -18,6 +19,10 @@ import { ESLint } from 'eslint';
 import { eslintToSarifRun, resultKey } from '../report/sarif.mjs';
 import { PLUGINS, PRESETS } from '../presets/mcp-server.mjs';
 import * as F from './lib/findings.mjs';
+import { commands as factory } from './lib/factory.mjs';
+import { runQueue } from './lib/targets.mjs';
+import { hitsFromEslint, writeHits } from './lib/hits.mjs';
+import { realIo } from './lib/channel.mjs';
 const [cmd, ...rest] = process.argv.slice(2);
 const flags = new Set(rest.filter((a) => a.startsWith('--')));
 const args = rest.filter((a) => !a.startsWith('--'));
@@ -35,75 +40,14 @@ const fail = (msg) => {
 
 const commands = {
   async hunt() {
-    const spec = args[0] ?? fail('usage: hunt <npm-package>[@version]');
-    const { name, version } = JSON.parse(
-      run('npm', ['view', spec, 'name', 'version', '--json']),
-    );
-    const dir = path.join(
-      F.home(),
-      'hunts',
-      `${name.replace('/', '__')}@${version}`,
-    );
-    const src = path.join(dir, 'src');
-    fs.rmSync(dir, { recursive: true, force: true });
-    fs.mkdirSync(src, { recursive: true, mode: 0o700 });
-    // Published source is untrusted: download without lifecycle scripts, extract into its own
-    // directory, and only ever parse it.
-    const [{ filename }] = JSON.parse(
-      run('npm', [
-        'pack',
-        `${name}@${version}`,
-        '--pack-destination',
-        dir,
-        '--ignore-scripts',
-        '--json',
-      ]),
-    );
-    run('tar', ['-xzf', path.join(dir, filename), '-C', src]);
-
-    // recommended by default: strict is 10x noisier on third-party code (371 vs 34 hits on mcp-remote@0.1.15).
-    const level = flags.has('--strict') ? 'strict' : 'recommended';
-    const { files, results, sarif } = await lintToSarif(
-      src,
-      'mcp-server',
-      level,
-    );
-    fs.writeFileSync(
-      path.join(dir, 'results.sarif'),
-      JSON.stringify(sarif, null, 2),
-    );
-
-    const fatal = results.filter((r) =>
-      r.messages.some((m) => !m.ruleId),
-    ).length;
-    const byRule = {};
-    for (const r of sarif.runs[0].results)
-      (byRule[r.ruleId] ??= []).push(
-        `${r.locations[0].physicalLocation.artifactLocation.uri}:${r.locations[0].physicalLocation.region.startLine}`,
-      );
-    const ranked = Object.entries(byRule).sort(
-      (a, b) => b[1].length - a[1].length,
-    );
-    fs.writeFileSync(
-      path.join(dir, 'summary.json'),
-      JSON.stringify(
-        { name, version, files: files.length, parseErrors: fatal, byRule },
-        null,
-        2,
-      ),
-    );
-    console.log(
-      `hunt (${level}): ${name}@${version}, ${files.length} files, ${sarif.runs[0].results.length} hits, ${fatal} unparsable`,
-    );
-    for (const [rule, locs] of ranked.slice(0, 15))
-      console.log(
-        `  ${String(locs.length).padStart(4)}  ${rule}  e.g. ${locs[0]}`,
-      );
-    console.log(`\nSARIF: ${path.join(dir, 'results.sarif')}`);
-    console.log(
-      'Triage by reading the code at each hit. Confirm a real issue locally before opening a finding.',
+    if (flags.has('--queue')) return void (await runQueue(huntOne));
+    await huntOne(
+      args[0] ?? fail('usage: hunt <npm-package>[@version] | --queue'),
     );
   },
+  ...Object.fromEntries(
+    Object.entries(factory()).map(([k, f]) => [k, () => f(rest)]),
+  ),
 
   // Lints a directory with a stack preset and writes results.sarif. Given a triaged findings.json
   // and an engagement.json, it also builds the report (report/cli.mjs, which validates first).
@@ -323,6 +267,77 @@ const commands = {
   },
 };
 
+async function huntOne(spec) {
+  const { name, version } = JSON.parse(
+    run('npm', ['view', spec, 'name', 'version', '--json']),
+  );
+  const dir = path.join(
+    F.home(),
+    'hunts',
+    `${name.replace('/', '__')}@${version}`,
+  );
+  const src = path.join(dir, 'src');
+  fs.rmSync(dir, { recursive: true, force: true });
+  fs.mkdirSync(src, { recursive: true, mode: 0o700 });
+  // Published source is untrusted: download without lifecycle scripts, extract into its own
+  // directory, and only ever parse it.
+  const [{ filename }] = JSON.parse(
+    run('npm', [
+      'pack',
+      `${name}@${version}`,
+      '--pack-destination',
+      dir,
+      '--ignore-scripts',
+      '--json',
+    ]),
+  );
+  run('tar', ['-xzf', path.join(dir, filename), '-C', src]);
+
+  // recommended by default: strict is 10x noisier on third-party code (371 vs 34 hits on mcp-remote@0.1.15).
+  const level = flags.has('--strict') ? 'strict' : 'recommended';
+  const { files, results, sarif } = await lintToSarif(src, 'mcp-server', level);
+  fs.writeFileSync(
+    path.join(dir, 'results.sarif'),
+    JSON.stringify(sarif, null, 2),
+  );
+
+  const fatal = results.filter((r) => r.messages.some((m) => !m.ruleId)).length;
+  const byRule = {};
+  for (const r of sarif.runs[0].results)
+    (byRule[r.ruleId] ??= []).push(
+      `${r.locations[0].physicalLocation.artifactLocation.uri}:${r.locations[0].physicalLocation.region.startLine}`,
+    );
+  const ranked = Object.entries(byRule).sort(
+    (a, b) => b[1].length - a[1].length,
+  );
+  // hits.json lands before summary.json, which is what marks a hunt finished.
+  const dedupe = writeHits(dir, name, hitsFromEslint(results, src), realIo);
+  fs.writeFileSync(
+    path.join(dir, 'summary.json'),
+    JSON.stringify(
+      { name, version, files: files.length, parseErrors: fatal, byRule },
+      null,
+      2,
+    ),
+  );
+  console.log(
+    `hunt (${level}): ${name}@${version}, ${files.length} files, ${sarif.runs[0].results.length} hits, ${fatal} unparsable`,
+  );
+  for (const [rule, locs] of ranked.slice(0, 15))
+    console.log(
+      `  ${String(locs.length).padStart(4)}  ${rule}  e.g. ${locs[0]}`,
+    );
+  console.log(
+    dedupe.checked
+      ? `${dedupe.known.length} hit(s) match a known advisory`
+      : 'known advisories could not be fetched; dedupe skipped',
+  );
+  console.log(`\nSARIF: ${path.join(dir, 'results.sarif')}`);
+  console.log(
+    'Triage by reading the code at each hit. Confirm a real issue locally before opening a finding.',
+  );
+}
+
 /**
  * JS files worth parsing: bundles are kept (that's where npm packages ship their code), minified
  * builds are skipped.
@@ -410,6 +425,6 @@ function lookups(f) {
 
 if (!Object.hasOwn(commands, cmd))
   fail(
-    'usage: sr hunt|finding|report|disclosure|publish (see the header of scripts/sr.mjs)',
+    'usage: sr hunt|finding|report|disclosure|publish|targets|triage|draft|send|mark-sent|reconcile|stats (see the header of scripts/sr.mjs)',
   );
 await commands[cmd]();

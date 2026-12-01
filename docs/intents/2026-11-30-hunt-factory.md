@@ -4,9 +4,8 @@ opened: 2026-11-30
 repo: ofri-peretz/security-research
 ---
 
-**Status:** opened 2026-11-30 at the owner's request: "productizing our security research…
-a 'software factory' to bug hunting and report them (without reveal open exploits)". Waiting
-for the Design→Build acceptance (`spec-accepted`).
+**Status:** accepted by the owner 2026-11-30 ("Accept, build it"). Opened the same day at the owner's request: "productizing our security research…
+a 'software factory' to bug hunting and report them (without reveal open exploits)". Design→Build accepted.
 
 ## What
 

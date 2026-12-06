@@ -4,10 +4,11 @@ opened: 2026-12-06
 repo: ofri-peretz/security-research
 ---
 
-**Status:** open, waiting on the owner (`spec-accepted`). The owner asked on 2026-12-06 for three things: a security scout
+**Status:** accepted by the owner 2026-12-06 ("Accept, build it"), with the defaults below: scout and `sr review` for repos
+first, the scout as a local scheduled task, and an authorization template drafted for lawyer review. The owner asked on 2026-12-06 for three things: a security scout
 that keeps finding vulnerabilities the way we already do, a product that makes a security review of a repo, a system or a SaaS easy
 and ends in a SOC 2 or pen-test style report built on Anthropic's features, and the security work kept in sync with the adoption agent.
-Part 3a is code-only and shipped with this intent. The rest waits for acceptance.
+Part 3a shipped with this intent; the scout, `sr review` and the authorization template followed.
 
 ## Where we stand
 

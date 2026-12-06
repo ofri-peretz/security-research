@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { home } from './findings.mjs';
 import { detectChannel, repoOf } from './channel.mjs';
+import { adoptionLooked } from './adoption.mjs';
 
 const safe = (pkg) => pkg.replace('/', '__');
 export const queueFile = (name, h = home()) => path.join(h, 'queue', name);
@@ -51,7 +52,9 @@ export async function buildTargets(
       version: p.version,
       repo: repoOf(p.links?.repository ?? p.repository?.url),
     }))
-    .filter((c) => c.repo && !isHunted(c.package, h));
+    .filter(
+      (c) => c.repo && !isHunted(c.package, h) && !adoptionLooked(c.repo),
+    );
   await Promise.all(
     cands.map(async (c) => {
       try {

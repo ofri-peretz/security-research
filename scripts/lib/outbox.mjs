@@ -5,6 +5,7 @@ import path from 'node:path';
 import * as F from './findings.mjs';
 import { detectChannel } from './channel.mjs';
 import { queueFile, readJson, writeJson } from './targets.mjs';
+import { addReport, adoptionReported } from './adoption.mjs';
 
 const OWNER = 'ofri-peretz';
 const outboxFile = (h) => queueFile('outbox.json', h);
@@ -39,6 +40,11 @@ export function draft(id, io, h = F.home(), today) {
   const box = loadOutbox(h);
   const old = box.find((e) => e.id === id);
   if (old?.sent) throw new Error(`${id} was already sent`);
+  const theirs = adoptionReported(f.target.repo);
+  if (theirs)
+    throw new Error(
+      `${id}: the adoption loop already reported to ${f.target.repo} on ${theirs.ts.slice(0, 10)}; check it's a different bug before drafting`,
+    );
   const file = writeDraft(`${id}.md`, renderReport(f), h, today);
   const entry = { id, channel, to, file, approved: false, sent: null };
   writeJson(outboxFile(h), [...box.filter((e) => e.id !== id), entry]);
@@ -66,6 +72,7 @@ function record(f, ghsa, url, date) {
   f.ghsa = ghsa ?? null;
   f.report = { url: url ?? null };
   f.timeline.reported ??= date;
+  addReport(f.target.repo, f.id, url);
 }
 
 /** Dry run unless `send`. Returns what happened to each item that was looked at. */

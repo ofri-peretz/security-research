@@ -8,8 +8,13 @@ import { buildTargets, runQueue, queueFile } from './lib/targets.mjs';
 import { markKnown, rankHits, triage, recordVerdict } from './lib/hits.mjs';
 import { draft, loadOutbox, sendOutbox, markSent } from './lib/outbox.mjs';
 import { reconcile, stats } from './lib/tracking.mjs';
+import { adoptionLooked, addReport } from './lib/adoption.mjs';
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'sr-factory-'));
+// Every test writes to a throwaway adoption ledger, never the real one.
+const LEDGER = path.join(tmp(), 'ledger', 'events.jsonl');
+fs.mkdirSync(path.dirname(LEDGER), { recursive: true });
+process.env.SR_ADOPTION_LEDGER = LEDGER;
 const rm = (...d) =>
   d.forEach((x) => fs.rmSync(x, { recursive: true, force: true }));
 const json = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
@@ -541,4 +546,38 @@ test('stats: counts aggregates, names only published findings, refuses an open-f
   } finally {
     rm(h, repo);
   }
+});
+
+test('adoption sync: skips repos the adoption loop looked at, refuses a second report, logs ours', () => {
+  const h = tmp();
+  fs.writeFileSync(
+    LEDGER,
+    JSON.stringify({
+      ts: '2026-11-27T00:00:00Z',
+      repo: 'acme/widget',
+      kind: 'report',
+      detail: 'x',
+    }) + '\n',
+  );
+  assert.equal(adoptionLooked('https://github.com/Acme/Widget'), true);
+  assert.equal(adoptionLooked('acme/other'), false);
+  F.saveFinding(complete(), h);
+  const io = fakeGh({ 'private-vulnerability-reporting': { enabled: true } });
+  assert.throws(
+    () => draft('SR-2026-001', io, h, '2026-12-06'),
+    /adoption loop already reported/,
+  );
+  fs.writeFileSync(LEDGER, '');
+  addReport('acme/widget', 'SR-2026-001', 'https://example.test/a');
+  const [e] = fs
+    .readFileSync(LEDGER, 'utf8')
+    .trim()
+    .split('\n')
+    .map((l) => JSON.parse(l));
+  assert.deepEqual(
+    [e.repo, e.kind, e.detail],
+    ['acme/widget', 'report', 'SR-2026-001'],
+  );
+  fs.writeFileSync(LEDGER, '');
+  rm(h);
 });

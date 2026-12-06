@@ -5,6 +5,8 @@
 //
 //   node scripts/sr.mjs hunt <npm-package>[@version] [--strict] | --queue
 //   sr targets | triage | draft | send | mark-sent | reconcile | stats   (the hunt factory, lib/factory.mjs)
+//   sr scout                     daily: new advisories, new releases, new plugins → the private queue
+//   sr review <dir|github-url> [--lint-only] [--out <dir>]   lint + read-only Claude pass → draft report
 //   sr scan <dir> [--preset mcp-server] [--strict] [--out <dir> | --report <dir>] [--engagement e.json --findings f.json]
 //   node scripts/sr.mjs finding new <owner/repo> <npm-package> "<title>"
 //   node scripts/sr.mjs finding list
@@ -23,6 +25,13 @@ import { commands as factory } from './lib/factory.mjs';
 import { runQueue } from './lib/targets.mjs';
 import { hitsFromEslint, writeHits } from './lib/hits.mjs';
 import { realIo } from './lib/channel.mjs';
+import {
+  installedVersion,
+  pluginInfo,
+  realScoutIo,
+  scout,
+} from './lib/scout.mjs';
+import { review } from './lib/review.mjs';
 const [cmd, ...rest] = process.argv.slice(2);
 const flags = new Set(rest.filter((a) => a.startsWith('--')));
 const args = rest.filter((a) => !a.startsWith('--'));
@@ -45,6 +54,47 @@ const commands = {
       args[0] ?? fail('usage: hunt <npm-package>[@version] | --queue'),
     );
   },
+  async scout() {
+    const r = scout(realScoutIo(realIo.gh), await pluginInfo());
+    if (r.error) console.error(`advisories: ${r.error}`);
+    console.log(
+      `scout since ${r.since}: ${r.advisories.length} new advisories in our CWE classes`,
+    );
+    for (const a of r.advisories)
+      console.log(
+        `  ${a.ghsa}  ${a.cwes.join(',')}  ${a.rules.length ? `${a.rules.length} rules` : 'NO RULE'}`,
+      );
+    console.log(`${r.queued.length} hunt(s) queued; run: sr hunt --queue`);
+  },
+
+  async review() {
+    const { values: o, positionals } = parseArgs({
+      args: rest,
+      allowPositionals: true,
+      options: {
+        'lint-only': { type: 'boolean' },
+        out: { type: 'string', default: 'sr-review' },
+      },
+    });
+    const target =
+      positionals[0] ??
+      fail('usage: review <dir|github-url> [--lint-only] [--out <dir>]');
+    const { written, stats } = await review(target, {
+      lintOnly: o['lint-only'],
+      out: path.resolve(o.out),
+      today,
+    });
+    console.log(
+      `review: ${stats.files} files, ${stats.results} lint results, ${stats.unparsable} unparsable; plugins: ${stats.plugins.join(', ')}`,
+    );
+    if (stats.missing.length)
+      console.log(`not installed: ${stats.missing.join(', ')}`);
+    for (const [k, p] of Object.entries(written)) console.log(`  ${k}: ${p}`);
+    console.log(
+      'Next: triage findings.draft.json (claude-review.md has the logic-bug pass), then sr scan --engagement e.json --findings f.json for the SOC 2 matrix and signed report. Findings stay private until disclosed.',
+    );
+  },
+
   ...Object.fromEntries(
     Object.entries(factory()).map(([k, f]) => [k, () => f(rest)]),
   ),
@@ -277,6 +327,10 @@ async function huntOne(spec) {
     `${name.replace('/', '__')}@${version}`,
   );
   const src = path.join(dir, 'src');
+  const prevFile = path.join(dir, 'results.sarif');
+  const prev = fs.existsSync(prevFile)
+    ? fs.readFileSync(prevFile, 'utf8')
+    : null;
   fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(src, { recursive: true, mode: 0o700 });
   // Published source is untrusted: download without lifecycle scripts, extract into its own
@@ -292,6 +346,7 @@ async function huntOne(spec) {
     ]),
   );
   run('tar', ['-xzf', path.join(dir, filename), '-C', src]);
+  if (prev) fs.writeFileSync(path.join(dir, 'results.prev.sarif'), prev);
 
   // recommended by default: strict is 10x noisier on third-party code (371 vs 34 hits on mcp-remote@0.1.15).
   const level = flags.has('--strict') ? 'strict' : 'recommended';
@@ -332,6 +387,17 @@ async function huntOne(spec) {
       ? `${dedupe.known.length} hit(s) match a known advisory`
       : 'known advisories could not be fetched; dedupe skipped',
   );
+  if (prev) {
+    const keys = (run) => new Set(run.results.map((r) => resultKey(run, r)));
+    const before = keys(JSON.parse(prev).runs[0]);
+    const now = sarif.runs[0];
+    const added = now.results.filter((r) => !before.has(resultKey(now, r)));
+    console.log(`vs previous run: ${added.length} new result(s)`);
+    for (const r of added.slice(0, 15))
+      console.log(
+        `  + ${r.ruleId}  ${r.locations[0].physicalLocation.artifactLocation.uri}`,
+      );
+  }
   console.log(`\nSARIF: ${path.join(dir, 'results.sarif')}`);
   console.log(
     'Triage by reading the code at each hit. Confirm a real issue locally before opening a finding.',
@@ -364,19 +430,6 @@ async function lintToSarif(src, preset, level) {
     ],
   };
   return { files, results, sarif };
-}
-
-// Walks up from the package's entry file, so it works under npx too, where dependencies sit
-// beside this package rather than inside it.
-function installedVersion(name) {
-  let dir = path.dirname(new URL(import.meta.resolve(name)).pathname);
-  for (; dir !== path.dirname(dir); dir = path.dirname(dir)) {
-    const f = path.join(dir, 'package.json');
-    if (!fs.existsSync(f)) continue;
-    const pkg = JSON.parse(fs.readFileSync(f, 'utf8'));
-    if (pkg.name === name) return pkg.version;
-  }
-  return '?';
 }
 
 function sourceFiles(dir) {
@@ -425,6 +478,6 @@ function lookups(f) {
 
 if (!Object.hasOwn(commands, cmd))
   fail(
-    'usage: sr hunt|finding|report|disclosure|publish|targets|triage|draft|send|mark-sent|reconcile|stats (see the header of scripts/sr.mjs)',
+    'usage: sr hunt|scout|review|scan|finding|report|disclosure|publish|targets|triage|draft|send|mark-sent|reconcile|stats (see the header of scripts/sr.mjs)',
   );
 await commands[cmd]();

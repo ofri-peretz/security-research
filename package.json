@@ -37,13 +37,14 @@
   },
   "dependencies": {
     "eslint": "^9.39.5",
+    "eslint-plugin-mcp-sdk-security": "^2.1.6",
     "eslint-plugin-node-security": "^6.4.0",
-    "eslint-plugin-secure-coding": "^6.5.9",
-    "eslint-plugin-mcp-sdk-security": "^2.1.6"
+    "eslint-plugin-secure-coding": "^6.5.9"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
+    "@typescript-eslint/parser": "8.74.0",
     "eslint-plugin-anthropic-security": "^2.0.6",
     "eslint-plugin-browser-security": "^3.1.8",
     "eslint-plugin-drizzle-security": "^2.0.5",

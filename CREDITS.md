@@ -20,3 +20,4 @@ until they reach that point.
 | [homebridge/homebridge-config-ui-x](https://github.com/homebridge/homebridge-config-ui-x) | [#3154](https://github.com/homebridge/homebridge-config-ui-x/pull/3154) | Pin the JWT algorithm on the websocket guards |
 | [miurla/morphic](https://github.com/miurla/morphic)                                       | [#1133](https://github.com/miurla/morphic/pull/1133)                    | Linear-time regex (ReDoS)                     |
 | [CapSoftware/Cap](https://github.com/CapSoftware/Cap)                                     | [#4579](https://github.com/CapSoftware/Cap/pull/4579)                   | Linear-time regex (ReDoS)                     |
+| [nuxt/devtools](https://github.com/nuxt/devtools)                                         | [#1178](https://github.com/nuxt/devtools/pull/1178)                     | Linear-time regex (ReDoS)                     |

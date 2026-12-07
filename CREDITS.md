@@ -5,12 +5,13 @@ until they reach that point.
 
 ## Advisories
 
-| Project                                                                           | Advisory                                                                                                        | Severity | Fixed in | Credit                                  |
-| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | -------- | -------- | --------------------------------------- |
-| [walinejs/waline](https://github.com/walinejs/waline) (`@waline/admin`)           | [GHSA-5wr5-pp2m-hmvg](https://github.com/walinejs/waline/security/advisories/GHSA-5wr5-pp2m-hmvg)               | High     | 0.36.2   | Reporter (independent duplicate report) |
-| [requarks/wiki](https://github.com/requarks/wiki) (Wiki.js)                       | [GHSA-fc5w-88r3-f59w](https://github.com/requarks/wiki/security/advisories/GHSA-fc5w-88r3-f59w)                 | Medium   | 3.7.0    | Reporter                                |
-| [builderz-labs/mission-control](https://github.com/builderz-labs/mission-control) | [GHSA-6p9c-vg7g-vxgj](https://github.com/builderz-labs/mission-control/security/advisories/GHSA-6p9c-vg7g-vxgj) | Medium   | 2.4.0    | Reporter                                |
-| [lightdash/lightdash](https://github.com/lightdash/lightdash)                     | [GHSA-h3rj-mf59-gvpr](https://github.com/lightdash/lightdash/security/advisories/GHSA-h3rj-mf59-gvpr)           | Low      | 3.460.1  | Reporter                                |
+| Project                                                                           | Advisory                                                                                                        | Severity | Fixed in                          | Credit                                  |
+| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | -------- | --------------------------------- | --------------------------------------- |
+| [walinejs/waline](https://github.com/walinejs/waline) (`@waline/admin`)           | [GHSA-5wr5-pp2m-hmvg](https://github.com/walinejs/waline/security/advisories/GHSA-5wr5-pp2m-hmvg)               | High     | 0.36.2                            | Reporter (independent duplicate report) |
+| [requarks/wiki](https://github.com/requarks/wiki) (Wiki.js)                       | [GHSA-fc5w-88r3-f59w](https://github.com/requarks/wiki/security/advisories/GHSA-fc5w-88r3-f59w)                 | Medium   | 3.7.0                             | Reporter                                |
+| [builderz-labs/mission-control](https://github.com/builderz-labs/mission-control) | [GHSA-6p9c-vg7g-vxgj](https://github.com/builderz-labs/mission-control/security/advisories/GHSA-6p9c-vg7g-vxgj) | Medium   | 2.4.0                             | Reporter                                |
+| [lightdash/lightdash](https://github.com/lightdash/lightdash)                     | [GHSA-h3rj-mf59-gvpr](https://github.com/lightdash/lightdash/security/advisories/GHSA-h3rj-mf59-gvpr)           | Low      | 3.460.1                           | Reporter                                |
+| [teableio/teable](https://github.com/teableio/teable)                             | [GHSA-2h5p-2r28-vr3g](https://github.com/teableio/teable/security/advisories/GHSA-2h5p-2r28-vr3g)               | Medium   | release.2026-12-03T16-02-08Z.4158 | Reporter                                |
 
 ## Security fixes merged upstream
 
